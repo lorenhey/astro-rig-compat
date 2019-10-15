@@ -1,9 +1,16 @@
 [project]
 name = "astro-rig-compat"
 version = "2.0.0"
-description = "Astronomical Rig Compatibility, Backfocus Solver, Optical Ray Tracing & Engineering Constraints Workbench"
+description = "Constraint-based astronomical rig compatibility verifier, backfocus solver, and optical train analyzer"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.12"
+classifiers = [
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
 dependencies = [
     "networkx>=3.6.1",
     "pint>=0.26.1",

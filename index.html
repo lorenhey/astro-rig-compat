@@ -3,294 +3,399 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AstroRigCompat — Astronomical Rig Compatibility, Backfocus Solver & Ray Tracing</title>
-  <meta name="description" content="Interactive browser-based workbench for astronomical imaging rig verification, mechanical thread matching, optical backfocus tolerance solving, 12V power budgets, and mount payload analysis.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔭</text></svg>">
-  
-  <!-- KaTeX for rigorous optical and mechanical formulas -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-  
+  <title>astro-rig-compat — Astronomical Rig Compatibility Verifier</title>
+  <meta name="description" content="Constraint-based verifier for astronomical imaging rigs: mechanical thread mating, optical backfocus, image circle coverage, mount payload, and 12 V DC power budgets.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%23fff' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('arc-theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <!-- Top Navigation Header -->
-  <header class="app-header">
-    <div class="brand">
-      <span class="brand-icon">🔭</span>
-      <div>
-        <span class="brand-title">AstroRigCompat</span>
-        <span class="brand-version">v2.0.0</span>
+  <header class="doc-header">
+    <div class="header-top">
+      <div class="header-id">
+        <h1 class="site-title">astro-rig-compat <span class="version-tag mono">v2.0.0</span></h1>
+        <p class="site-subtitle">Constraint-based astronomical rig verification: mechanical threads, backfocus, image circle, mount payload, and 12 V DC power.</p>
+      </div>
+      <div class="header-meta">
+        <div class="theme-control" role="group" aria-label="Color theme">
+          <span class="theme-label">Theme:</span>
+          <button type="button" class="theme-btn is-active" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+        </div>
+        <div class="header-links mono">
+          <a href="https://github.com/lorenhey/astro-rig-compat" target="_blank" rel="noopener">Repository</a>
+          <span aria-hidden="true">/</span>
+          <a href="LICENSE" target="_blank" rel="noopener">CC0-1.0</a>
+        </div>
       </div>
     </div>
-    
-    <div class="header-controls">
-      <div class="rig-selector-group">
-        <label for="rigSelect" class="selector-label">Astronomical Rig:</label>
-        <select id="rigSelect" class="rig-select"></select>
+
+    <div id="controlBar" class="control-bar">
+      <div class="control-rig">
+        <label for="rigSelect" class="control-label">Rig preset:</label>
+        <select id="rigSelect" class="native-select"></select>
       </div>
-      <div class="btn-group">
-        <button id="btnExportJson" class="btn" title="Export complete rig and evaluation report to JSON">💾 Export JSON</button>
-        <button id="btnCopySummary" class="btn" title="Copy compatibility verdict to clipboard">📋 Copy Verdict</button>
+      <div class="control-actions">
+        <label for="fileInput" class="action-btn" title="Load a local rig JSON file (or drop onto this bar)">Load JSON…</label>
+        <input type="file" id="fileInput" accept=".json" class="sr-only">
+        <button type="button" id="btnExportJson" class="action-btn">Export JSON</button>
+        <button type="button" id="btnCopySummary" class="action-btn">Copy report</button>
       </div>
+      <div id="statusNotice" class="status-notice mono" role="status" aria-live="polite"></div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="app-container">
-    
-    <!-- Compatibility Status Banner -->
-    <section class="compat-banner">
-      <div class="rig-meta">
-        <h1 id="rigTitle" class="rig-title">Loading Rig...</h1>
-        <p id="rigDesc" class="rig-desc">Rig description...</p>
-        <div id="rigInfo" class="rig-info"></div>
-      </div>
-      
-      <div class="compat-verdict-box">
-        <div class="verdict-score-ring">
-          <div id="compatScoreVal" class="score-num">--</div>
-          <div class="score-label">Rig Health</div>
-        </div>
-        <div class="verdict-status">
-          <span id="compatBadge" class="compat-badge">EVALUATING</span>
-          <div class="subscores-compact">
-            <div class="subscore-item">Mech: <span id="statusMech" class="subscore-val">--</span></div>
-            <div class="subscore-item">Opt: <span id="statusOpt" class="subscore-val">--</span></div>
-            <div class="subscore-item">Pow: <span id="statusPow" class="subscore-val">--</span></div>
-            <div class="subscore-item">Mnt: <span id="statusMnt" class="subscore-val">--</span></div>
+  <div class="doc-layout">
+    <aside class="doc-sidebar" aria-label="Verdict and contents">
+      <section class="sidebar-block">
+        <h2 class="sidebar-heading">Overall State</h2>
+        <div id="sideOverall" class="verdict-code">EVALUATING</div>
+        <table class="mini-status-table">
+          <tbody>
+            <tr><th scope="row">Mechanical</th><td id="statusMech" class="mono">--</td></tr>
+            <tr><th scope="row">Optical</th><td id="statusOpt" class="mono">--</td></tr>
+            <tr><th scope="row">Power</th><td id="statusPow" class="mono">--</td></tr>
+            <tr><th scope="row">Mounting</th><td id="statusMnt" class="mono">--</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <nav class="sidebar-block" aria-label="Document sections">
+        <h2 class="sidebar-heading">Sections</h2>
+        <ol class="toc-list">
+          <li><a href="#sec-summary">1. Verdict &amp; Summary</a></li>
+          <li><a href="#sec-train">2. Optical Train &amp; Couplings</a></li>
+          <li><a href="#sec-backfocus">3. Backfocus &amp; Ray Cone</a></li>
+          <li><a href="#sec-sensor">4. Sensor &amp; Image Circle</a></li>
+          <li><a href="#sec-budgets">5. Mount &amp; 12 V DC Budget</a></li>
+          <li><a href="#sec-diagnostics">6. Constraint Log &amp; Unknowns</a></li>
+          <li><a href="#sec-solvers">7. Spacer &amp; Adapter Solvers</a></li>
+          <li><a href="#sec-equations">8. Equations &amp; Python CLI</a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main class="doc-main">
+      <!-- Section 1: Verdict & Rig Summary -->
+      <section id="sec-summary" class="doc-section">
+        <h2 class="section-heading">1. Verdict &amp; Rig Summary</h2>
+        <h3 id="rigTitle" class="rig-heading">Loading configuration…</h3>
+        <p id="rigDesc" class="rig-desc"></p>
+
+        <div class="verdict-strip">
+          <div class="verdict-strip-left">
+            <span class="verdict-prefix mono">VERDICT:</span>
+            <span id="mainVerdictState" class="verdict-code">--</span>
           </div>
+          <div id="mainVerdictCounts" class="verdict-counts mono"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- KPI Metric Cards Grid -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Consumed Backfocus</div>
-        <div class="kpi-value-row">
-          <div id="kpiBf" class="kpi-value">-- mm</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Subsystem / Role</th>
+                <th scope="col">Component</th>
+                <th scope="col">Key Parameters</th>
+              </tr>
+            </thead>
+            <tbody id="rigSpecTableBody"></tbody>
+          </table>
         </div>
-        <div class="kpi-sub">Optical path with filter shift</div>
-      </div>
-      
-      <div class="kpi-card">
-        <div class="kpi-label">Backfocus Delta ($\Delta z$)</div>
-        <div class="kpi-value-row">
-          <div id="kpiBfDelta" class="kpi-value">-- mm</div>
+      </section>
+
+      <!-- Section 2: Optical Train & Mechanical Couplings -->
+      <section id="sec-train" class="doc-section">
+        <h2 class="section-heading">2. Optical Train &amp; Mechanical Couplings</h2>
+        <figure class="tech-figure">
+          <canvas id="canvasOpticalTrain" class="tech-canvas" height="320"></canvas>
+          <figcaption class="figure-caption">
+            Figure 1. Ordered optical train from objective to sensor plane. Each joint is evaluated independently for interface family, metric thread diameter, pitch, and male-to-female mating.
+          </figcaption>
+        </figure>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Coupling (Upstream &rarr; Downstream)</th>
+                <th scope="col">Thread / Interface</th>
+                <th scope="col">Gender</th>
+                <th scope="col">Status</th>
+                <th scope="col">Evaluation</th>
+              </tr>
+            </thead>
+            <tbody id="connectionsTableBody"></tbody>
+          </table>
         </div>
-        <div class="kpi-sub">Tolerance target $\pm 0.5$ mm</div>
-      </div>
-      
-      <div class="kpi-card">
-        <div class="kpi-label">Image Circle</div>
-        <div class="kpi-value-row">
-          <div id="kpiCircle" class="kpi-value">Ø -- mm</div>
+      </section>
+
+      <!-- Section 3: Backfocus & Longitudinal Ray Cone -->
+      <section id="sec-backfocus" class="doc-section">
+        <h2 class="section-heading">3. Backfocus &amp; Longitudinal Ray Cone</h2>
+        <p id="backfocusSummaryLine" class="mono summary-line"></p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Component (Downstream of Corrector)</th>
+                <th scope="col">Role</th>
+                <th scope="col" class="num">Mechanical Length</th>
+                <th scope="col" class="num">Filter Shift / Delta</th>
+              </tr>
+            </thead>
+            <tbody id="backfocusTableBody"></tbody>
+          </table>
         </div>
-        <div class="kpi-sub">Flattener corrected field</div>
-      </div>
-      
-      <div class="kpi-card">
-        <div class="kpi-label">Sensor Diagonal</div>
-        <div class="kpi-value-row">
-          <div id="kpiDiag" class="kpi-value">Ø -- mm</div>
+
+        <figure class="tech-figure">
+          <canvas id="canvasRayCone" class="tech-canvas" height="280"></canvas>
+          <figcaption class="figure-caption">
+            Figure 2. Left: marginal beam convergence at the effective focal ratio. Right: magnified view around the corrector nominal focal plane showing declared tolerance (when known) and actual sensor displacement ΔB.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- Section 4: Sensor Geometry & Image Circle -->
+      <section id="sec-sensor" class="doc-section">
+        <h2 class="section-heading">4. Sensor Geometry &amp; Image Circle</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Active Area (W × H)</th>
+                <th scope="col">Sensor Diagonal (D)</th>
+                <th scope="col">Image Circle (Ø)</th>
+                <th scope="col">Ratio (Ø / D)</th>
+                <th scope="col">Illumination Assessment</th>
+              </tr>
+            </thead>
+            <tbody id="sensorTableBody"></tbody>
+          </table>
         </div>
-        <div class="kpi-sub">Active imaging area</div>
-      </div>
-      
-      <div class="kpi-card">
-        <div class="kpi-label">Mount Payload</div>
-        <div class="kpi-value-row">
-          <div id="kpiPayload" class="kpi-value">-- kg</div>
+
+        <figure class="tech-figure">
+          <canvas id="canvasSensor" class="tech-canvas" height="300"></canvas>
+          <figcaption class="figure-caption">
+            Figure 3. Front-facing scale projection of the rectangular sensor active area against the minimum corrected image circle declared along the optical path.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- Section 5: Mount Payload & 12 V DC Budget -->
+      <section id="sec-budgets" class="doc-section">
+        <h2 class="section-heading">5. Mount Payload &amp; 12 V DC Electrical Budget</h2>
+
+        <h3 class="sub-heading">5.1 Mount Payload Breakdown</h3>
+        <div id="payloadMeter" class="meter-block"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Mounted Component</th>
+                <th scope="col">Type</th>
+                <th scope="col" class="num">Mass</th>
+              </tr>
+            </thead>
+            <tbody id="payloadTableBody"></tbody>
+          </table>
         </div>
-        <div id="kpiPayloadRatio" class="kpi-sub">--% cap</div>
-      </div>
-      
-      <div class="kpi-card">
-        <div class="kpi-label">12V DC Current</div>
-        <div class="kpi-value-row">
-          <div id="kpiAmps" class="kpi-value">-- A</div>
+
+        <h3 class="sub-heading">5.2 12 V DC Power Distribution Budget</h3>
+        <div id="powerMeter" class="meter-block"></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Consumer</th>
+                <th scope="col" class="num">Voltage</th>
+                <th scope="col">Polarity</th>
+                <th scope="col" class="num">Continuous</th>
+                <th scope="col" class="num">Peak</th>
+              </tr>
+            </thead>
+            <tbody id="powerTableBody"></tbody>
+          </table>
         </div>
-        <div id="kpiAmpsPeak" class="kpi-sub">Peak -- A</div>
-      </div>
-    </section>
+        <p class="table-footnote muted">* When a component omits peak current but specifies continuous current, continuous current is shown as a lower bound.</p>
+      </section>
 
-    <!-- Tab Navigation -->
-    <nav class="tab-navigation">
-      <button class="nav-tab active" data-tab="train">🔭 Optical Train</button>
-      <button class="nav-tab" data-tab="raycone">📐 Ray Cone & Beam</button>
-      <button class="nav-tab" data-tab="sensor">📷 Sensor & Vignetting</button>
-      <button class="nav-tab" data-tab="budgets">⚖️ Power & Mount</button>
-      <button class="nav-tab" data-tab="issues">🚨 Engineering Diagnostics</button>
-      <button class="nav-tab" data-tab="solver">🧩 Backfocus Solver</button>
-      <button class="nav-tab" data-tab="cli">💻 Terminal CLI</button>
-    </nav>
-
-    <!-- Tab Panes -->
-    
-    <!-- 1. Optical Train Schematic Pane -->
-    <div id="pane-train" class="tab-pane active">
-      <div class="chart-box">
-        <div class="chart-header">
-          <div class="chart-title">🔭 Physical Optical Train & Thread Coupling Schematic</div>
-          <div class="chart-legend">
-            <span>🔵 OTA / Reducer</span>
-            <span>🟣 EFW / OAG</span>
-            <span>⚪ Spacers</span>
-            <span>🔴 Camera</span>
-            <span>🟢 Mated Coupling</span>
-            <span>❌ Thread Collision</span>
-          </div>
+      <!-- Section 6: Constraint Log & Missing Data -->
+      <section id="sec-diagnostics" class="doc-section">
+        <h2 class="section-heading">6. Constraint Log &amp; Unspecified Parameters</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Severity</th>
+                <th scope="col">Subsystem</th>
+                <th scope="col">Finding</th>
+              </tr>
+            </thead>
+            <tbody id="diagnosticsTableBody"></tbody>
+          </table>
         </div>
-        <canvas id="canvasOpticalTrain" class="chart-canvas" width="1200" height="380"></canvas>
-      </div>
-    </div>
 
-    <!-- 2. Longitudinal Ray Cone Tracing Pane -->
-    <div id="pane-raycone" class="tab-pane">
-      <div class="chart-box">
-        <div class="chart-header">
-          <div class="chart-title">📐 Longitudinal Ray Cone Convergence & Focal Plane Tracing</div>
-          <div class="chart-legend">
-            <span>✨ Marginal Beam Rays</span>
-            <span>🎯 Design Focal Plane</span>
-            <span>📷 Actual Sensor Position</span>
-            <span>🔍 Depth of Focus ($\pm 0.5\text{mm}$)</span>
-          </div>
+        <h3 class="sub-heading">6.1 Missing Datasheet Fields (Unknowns)</h3>
+        <p class="section-note">Missing specifications are reported as <code class="mono">UNKNOWN</code> rather than silently substituted with defaults.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Component ID</th>
+                <th scope="col">Model</th>
+                <th scope="col">Unspecified Parameters</th>
+              </tr>
+            </thead>
+            <tbody id="unknownsTableBody"></tbody>
+          </table>
         </div>
-        <canvas id="canvasRayCone" class="chart-canvas" width="1200" height="380"></canvas>
-      </div>
-    </div>
+      </section>
 
-    <!-- 3. Sensor Format & Vignetting Plane -->
-    <div id="pane-sensor" class="tab-pane">
-      <div class="chart-box">
-        <div class="chart-header">
-          <div class="chart-title">📷 Sensor Format vs. Unvignetted Image Circle Geometry</div>
-          <div class="chart-legend">
-            <span>🟢 100% Fully Illuminated Circle</span>
-            <span>🟡 Vignetted Corner Boundary</span>
-            <span>🟦 Sensor Active Area ($W \times H$)</span>
-          </div>
-        </div>
-        <canvas id="canvasSensor" class="chart-canvas" width="1200" height="380"></canvas>
-      </div>
-    </div>
+      <!-- Section 7: Interactive Solvers -->
+      <section id="sec-solvers" class="doc-section">
+        <h2 class="section-heading">7. Spacer &amp; Adapter Solvers</h2>
 
-    <!-- 4. Power & Mount Capacity Gauges -->
-    <div id="pane-budgets" class="tab-pane">
-      <div class="chart-box">
-        <div class="chart-header">
-          <div class="chart-title">⚖️ Astrophotography Mount Payload & 12V DC Electrical Gauges</div>
-          <div class="chart-legend">
-            <span>🟢 Safe (&lt; 65%)</span>
-            <span>🟡 Caution (65% - 100%)</span>
-            <span>🔴 Overload (&gt; 100%)</span>
-          </div>
-        </div>
-        <canvas id="canvasBudgets" class="chart-canvas" width="1200" height="380"></canvas>
-      </div>
-    </div>
+        <fieldset class="solver-fieldset">
+          <legend>7.1 Backfocus Spacer Combination Solver (Catalog Only)</legend>
+          <p class="section-note">Searches discrete combinations of up to 4 standard extension rings within a single metric thread series so incompatible diameters are never stacked together.</p>
+          <form id="spacerSolverForm" class="solver-form">
+            <div class="field-group">
+              <label for="solverDistInput">Missing distance (mm)</label>
+              <input type="number" id="solverDistInput" class="native-input mono" value="16.5" step="0.1" min="0.1" required>
+            </div>
+            <div class="field-group">
+              <label for="solverTolInput">Tolerance (± mm)</label>
+              <input type="number" id="solverTolInput" class="native-input mono" value="0.5" step="0.05" min="0.05" required>
+            </div>
+            <div class="field-group">
+              <label for="solverThreadSelect">Thread series</label>
+              <select id="solverThreadSelect" class="native-select mono">
+                <option value="M48x0.75">M48×0.75</option>
+                <option value="M54x0.75">M54×0.75</option>
+                <option value="M42x0.75">M42×0.75</option>
+                <option value="ALL">All series (grouped)</option>
+              </select>
+            </div>
+            <div class="field-actions">
+              <button type="submit" class="action-btn action-primary">Solve spacers</button>
+              <button type="button" id="btnUseRigDeficit" class="action-btn">Use active rig deficit</button>
+            </div>
+          </form>
+          <div id="solverResults" class="solver-results table-wrap"></div>
+        </fieldset>
 
-    <!-- 5. Engineering Diagnostics & Issues Pane -->
-    <div id="pane-issues" class="tab-pane">
-      <div class="chart-box">
-        <div class="chart-header">
-          <div class="chart-title">🚨 Subsystem Engineering Constraints & Collision Log</div>
-        </div>
-        <div id="issuesList"></div>
-      </div>
-    </div>
+        <fieldset class="solver-fieldset">
+          <legend>7.2 Metric Thread Adapter Chain Lookup (Catalog Only)</legend>
+          <p class="section-note">Evaluates direct mating or shortest chain (up to 3 parts) using only adapters present in the catalog. Never fabricates nonexistent parts.</p>
+          <form id="adapterSolverForm" class="solver-form">
+            <div class="field-group">
+              <label for="adapterFromThread">Upstream thread</label>
+              <select id="adapterFromThread" class="native-select mono">
+                <option value="M68x1.0">M68×1.0</option>
+                <option value="M54x0.75">M54×0.75</option>
+                <option value="M48x0.75" selected>M48×0.75</option>
+                <option value="M42x0.75">M42×0.75</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="adapterFromGender">Upstream gender</label>
+              <select id="adapterFromGender" class="native-select mono">
+                <option value="male" selected>male</option>
+                <option value="female">female</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="adapterToThread">Downstream thread</label>
+              <select id="adapterToThread" class="native-select mono">
+                <option value="M68x1.0">M68×1.0</option>
+                <option value="M54x0.75">M54×0.75</option>
+                <option value="M48x0.75">M48×0.75</option>
+                <option value="M42x0.75" selected>M42×0.75</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="adapterToGender">Downstream gender</label>
+              <select id="adapterToGender" class="native-select mono">
+                <option value="female" selected>female</option>
+                <option value="male">male</option>
+              </select>
+            </div>
+            <div class="field-actions">
+              <button type="submit" class="action-btn action-primary">Find adapter chain</button>
+            </div>
+          </form>
+          <div id="adapterResults" class="solver-results table-wrap"></div>
+        </fieldset>
+      </section>
 
-    <!-- 6. Backfocus Combinatorial Solver Pane -->
-    <div id="pane-solver" class="tab-pane">
-      <div class="solver-card">
-        <div class="chart-title" style="margin-bottom: 12px;">🧩 Combinatorial Spacer & Thread Adapter Solver</div>
-        <p class="finding-desc" style="margin-bottom: 16px;">
-          Find optimal combinations of astronomical extension tubes (e.g., standard M48/M42 2mm, 5mm, 10mm, 15mm, 20mm, 30mm rings) to bridge your target backfocus deficit within strict optical tolerances.
-        </p>
-        <div class="solver-row">
-          <div class="form-group">
-            <label class="form-label" for="solverDistInput">Missing Distance (mm):</label>
-            <input type="number" id="solverDistInput" class="form-input" value="16.5" step="0.5" min="0.5">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="solverTolInput">Tolerance Window ($\pm$ mm):</label>
-            <input type="number" id="solverTolInput" class="form-input" value="0.5" step="0.1" min="0.1">
-          </div>
-          <button id="btnRunSolver" class="btn btn-primary">⚡ Compute Spacer Solutions</button>
-        </div>
-        <div id="solverResults"></div>
-      </div>
-    </div>
+      <!-- Section 8: Equations, Assumptions & Python CLI -->
+      <section id="sec-equations" class="doc-section">
+        <h2 class="section-heading">8. Equations, Assumptions &amp; Python CLI</h2>
 
-    <!-- 7. In-Browser CLI Terminal Pane -->
-    <div id="pane-cli" class="tab-pane">
-      <div class="cli-box">
-        <div class="cli-topbar">
-          <div class="cli-circle circle-red"></div>
-          <div class="cli-circle circle-yellow"></div>
-          <div class="cli-circle circle-green"></div>
-          <span class="cli-term-title">AstroRigCompat Interactive Terminal Shell — Type &apos;help&apos; for commands</span>
-        </div>
-        <div id="cliTerminal"></div>
-      </div>
-    </div>
+        <dl class="formula-list">
+          <dt>1. Filter Refractive Focus Shift</dt>
+          <dd>
+            <div class="formula-line mono">Δz = t · (1 − 1 / n)</div>
+            <p>A plane-parallel glass filter of thickness <em>t</em> and refractive index <em>n</em> shifts the converging focal plane downstream by Δz. Effective optical path behind the corrector is therefore <code>B<sub>eff</sub> = B<sub>mech</sub> − Δz</code>, meaning mechanical spacing must increase by +Δz to compensate. The common rule of thumb <code>t / 3</code> is only a special case for <code>n = 1.50</code> (e.g., fused silica at <code>n ≈ 1.46</code> shifts by <code>0.315 · t</code>, not <code>0.333 · t</code>).</p>
+          </dd>
 
-    <!-- Custom Rig JSON Dropzone -->
-    <div id="dropZone" class="drop-zone">
-      <input type="file" id="fileInput" accept=".json" style="display:none">
-      <div class="drop-icon">📥</div>
-      <div class="drop-text">Drop custom astronomical rig JSON here or click to browse</div>
-      <div class="drop-sub">Evaluates mechanical threads, optical distances, power draw, and mount limits instantly in your browser.</div>
-    </div>
+          <dt>2. Backfocus Error</dt>
+          <dd>
+            <div class="formula-line mono">ΔB = B<sub>eff</sub> − B<sub>req</sub> = (Σ L<sub>i</sub> + FFD − Σ Δz<sub>j</sub>) − B<sub>req</sub></div>
+            <p>Measured from the corrector reference plane to the imaging sensor plane, where <code>L<sub>i</sub></code> are downstream mechanical optical lengths and <code>FFD</code> is camera flange focal distance. Negative ΔB means spacers must be added; positive ΔB means the train is too long.</p>
+          </dd>
 
-    <!-- Rig Compatibility Mathematical Formulations -->
-    <section class="forensics-doc">
-      <h2 class="forensics-title">Mathematical & Physical Engineering Foundations</h2>
-      <p class="finding-desc">
-        AstroRigCompat implements exact optical, physical, and electrical equations used by precision astrophotographers and optical engineers:
-      </p>
+          <dt>3. Sensor Diagonal &amp; Illumination Coverage</dt>
+          <dd>
+            <div class="formula-line mono">D<sub>sensor</sub> = √(W<sup>2</sup> + H<sup>2</sup>), &nbsp;&nbsp; R<sub>illum</sub> = Ø<sub>circle</sub> / D<sub>sensor</sub></div>
+            <p>When <code>R<sub>illum</sub> &lt; 1.0</code>, the sensor corners extend beyond the corrected image circle and optical vignetting or edge aberrations occur.</p>
+          </dd>
 
-      <div class="equation-block">
-        <b>1. Filter Refractive Index Light Path Displacement:</b>
-        $$\Delta z = t \cdot \left(\frac{n - 1}{n}\right) \approx \frac{t}{3} \quad (n \approx 1.5)$$
-        Glass substrate filters (typically $t = 2.0\text{mm}$, refractive index $n \approx 1.5$) push the focal point backward by approximately $+0.67\text{mm}$, requiring the physical spacing to increase accordingly.
-      </div>
+          <dt>4. Equatorial Mount Payload &amp; 12 V DC Budget</dt>
+          <dd>
+            <div class="formula-line mono">η<sub>mount</sub> = (Σ m<sub>payload</sub> / C<sub>rated</sub>) × 100%, &nbsp;&nbsp; I<sub>cont</sub> = Σ I<sub>k,cont</sub> &le; I<sub>PSU</sub></div>
+            <p>Manufacturers usually state <code>C<sub>rated</sub></code> for visual loads. For long-exposure autoguided astrophotography, <code>η<sub>mount</sub> &le; 65%</code> is treated as a conservative operational guideline (<code>COMPATIBLE WITH CONDITIONS</code> between 65% and 100%; <code>INCOMPATIBLE</code> above 100%).</p>
+          </dd>
+        </dl>
 
-      <div class="equation-block">
-        <b>2. Geometric Sensor Diagonal & Vignetting Illumination:</b>
-        $$D_{\text{sensor}} = \sqrt{W^2 + H^2}, \qquad R_{\text{illum}} = \frac{\Phi_{\text{circle}}}{D_{\text{sensor}}}$$
-        When $R_{\text{illum}} < 1.0$, mechanical/optical vignetting is guaranteed at the sensor corners, requiring dark sky flat-field calibration or a smaller sensor crop.
-      </div>
+        <h3 class="sub-heading">8.1 Local Python CLI Reference</h3>
+        <p class="section-note">For YAML rig validation, NetworkX adapter graph solving, and automated CI checks, use the Python package CLI included in this repository:</p>
+        <pre class="code-block"><code>astro-rig-compat check catalog/golden_rig_valid.yaml
+astro-rig-compat unknowns catalog/golden_rig_valid.yaml
+astro-rig-compat backfocus 16.5 --tolerance-mm 0.5
+astro-rig-compat adapters metric_thread "54 mm" "0.75 mm" male metric_thread "42 mm" "0.75 mm" female</code></pre>
+      </section>
+    </main>
+  </div>
 
-      <div class="equation-block">
-        <b>3. Equatorial Mount Payload Capacity Ratio:</b>
-        $$\eta_{\text{mount}} = \frac{\sum m_{\text{payload}}}{C_{\text{rated}}} \times 100\%$$
-        While visual astronomy allows up to $100\%$ capacity, high-precision astrophotography autoguiding requires $\eta_{\text{mount}} \le 60\% - 65\%$ to avoid periodic error degradation and wind sail oscillation.
-      </div>
-
-      <div class="equation-block">
-        <b>4. DC Power Budget & Voltage Drop:</b>
-        $$I_{\text{total, continuous}} = \sum_{k} I_{k, \text{cont}}, \qquad I_{\text{total, peak}} = \sum_{k} I_{k, \text{peak}} \le I_{\text{supply}}$$
-        DC 12V center-positive distribution lines must not exceed power supply continuous rating to prevent camera TEC cooler brownouts or mount stepper stalls.
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="app-footer">
-    AstroRigCompat v2.0.0 &bull; Interactive Astronomical Rig Compatibility & Optical Workbench &bull; Open Source under MIT License &bull; <a href="https://github.com/lorenhey/astro-rig-compat" target="_blank" rel="noopener">GitHub Repository</a>
+  <footer class="doc-footer">
+    <p>
+      <strong>astro-rig-compat v2.0.0</strong> &mdash;
+      Original source code, catalogs, documentation, and web interface are dedicated to the
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">Public Domain — CC0 1.0 Universal</a>
+      (<a href="LICENSE" target="_blank" rel="noopener">LICENSE</a>).
+      External Python package dependencies retain their respective upstream licenses.
+      &mdash;
+      <a href="https://github.com/lorenhey/astro-rig-compat" target="_blank" rel="noopener">github.com/lorenhey/astro-rig-compat</a>
+    </p>
   </footer>
 
-  <!-- Application Engine & UI Scripts -->
   <script src="js/arc-engine.js"></script>
   <script src="js/arc-catalog.js"></script>
   <script src="js/arc-plotter.js"></script>
-  <script src="js/arc-cli.js"></script>
   <script src="js/arc-app.js"></script>
 </body>
 </html>

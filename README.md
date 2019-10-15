@@ -1,89 +1,53 @@
-# AstroRigCompat (ARC) v2.0.0
+# astro-rig-compat
 
-[![Live Demo](https://img.shields.io/badge/GitHub%20Pages-Live%20Workbench-10b981?style=for-the-badge&logo=github)](https://lorenhey.github.io/astro-rig-compat/)
-[![Tests](https://img.shields.io/badge/Tests-Passing%20100%25-brightgreen?style=for-the-badge)](https://github.com/lorenhey/astro-rig-compat/actions)
-[![Python](https://img.shields.io/badge/Python-3.12%2B-blue?style=for-the-badge&logo=python)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+Constraint-based verification engine and browser specification sheet for validating mechanical couplings, optical backfocus, image circle coverage, equatorial mount payload, and 12 V DC electrical budgets in astrophotography rigs.
 
-An interactive, high-precision engineering constraints engine and optical ray-tracing workbench for validating the mechanical, optical, electrical, and structural compatibility of complete astrophotography rigs.
+Live static web verifier (GitHub Pages, no external CDNs, no backend):
+[https://lorenhey.github.io/astro-rig-compat/](https://lorenhey.github.io/astro-rig-compat/)
 
-Access the interactive zero-backend web workbench directly in your browser:
-👉 **[https://lorenhey.github.io/astro-rig-compat/](https://lorenhey.github.io/astro-rig-compat/)**
+## Core Principles
 
----
+- **Constraint-based verdicts, not arbitrary percentages**: Every subsystem and overall rig evaluates strictly to `COMPATIBLE`, `COMPATIBLE WITH CONDITIONS`, `INCOMPATIBLE`, `UNKNOWN`, or `NOT EVALUABLE`.
+- **`UNKNOWN` is a valid result**: When critical datasheet values are missing (thread pitch, gender, optical length, corrector tolerance, mass, current draw, polarity), the engine refuses to guess and explicitly reports what is missing.
+- **No fabricated parts**: Spacer combinations and thread adapter chains are solved exclusively against components declared in the catalog.
 
-## 🚀 Key Capabilities in v2.0.0
+## Capabilities
 
-### 1. Multi-Subsystem Engineering Constraints Engine
-- **Mechanical Coupling**: Validates metric thread sizes ($M42$, $M48$, $M54$, etc.), pitches ($0.75\text{mm}$, $1.0\text{mm}$), interface families, and strict **male-to-female mating** (identifies gender collisions such as two males or two females facing each other).
-- **Optical Backfocus & Refractive Index Tracing**: Computes cumulative optical train distance, accounting for glass filter refractive index displacement ($\Delta z = t \cdot \frac{n-1}{n} \approx \frac{t}{3}$) within user-defined tolerances (typically $\pm 0.5\text{mm}$).
-- **Sensor Geometry & Geometric Vignetting**: Evaluates full-frame ($43.3\text{mm}$ diagonal), APS-C ($28.3\text{mm}$ diagonal), and 4/3" sensors against the unvignetted optical image circle diameter.
-- **Electrical 12V DC Power Budget**: Verifies continuous and peak amperage draw against DC supply limits, voltage matching, and center-positive barrel polarity.
-- **Equatorial Mount Payload Analysis**: Compares total imaging payload against mount rated capacities, enforcing the astrophotography guiding safety ceiling ($\le 60\% - 65\%$).
+### 1. Multi-Subsystem Verification Engine
+- **Mechanical couplings**: Evaluates each connection independently for interface family, metric thread nominal diameter (`M42`, `M48`, `M54`, `M68`), thread pitch (`0.75 mm`, `1.0 mm`), strict male-to-female mating, and dovetail standards (`vixen`, `losmandy`, `cge`).
+- **Optical backfocus and filter shift**: Traces the ordered path from telescope to camera, sums mechanical optical lengths plus camera flange focal distance, subtracts filter refractive focal shift (`Δz = t * (1 - 1/n)`), and checks the result against the corrector's required spacing and declared tolerance.
+- **Sensor geometry vs. image circle**: Computes sensor diagonal (`sqrt(W^2 + H^2)`) and compares it against the minimum corrected image circle declared along the optical train.
+- **Mount payload budget**: Sums all mounted component masses against mount rated capacity, flagging loads above 65% (astrophotography guiding guideline) as `COMPATIBLE WITH CONDITIONS` and loads above 100% as `INCOMPATIBLE`.
+- **12 V DC electrical budget**: Verifies voltage compatibility, connector polarity, continuous current draw, and peak surge draw against the power supply rating.
 
-### 2. Multi-Panel Canvas 2D Visualizers
-- **Optical Train Schematic**: True-to-scale proportional longitudinal blocks with color-coded component categories, active thread labels, and male-female coupling flags.
-- **Ray Cone Convergence**: Marginal beam ray tracing from telescope objective / reducer lens through the critical depth-of-focus tolerance window onto the image sensor plane.
-- **Sensor vs. Image Circle Illumination**: Top-down projection of rectangular sensor active area relative to fully illuminated and fall-off circles.
-- **Dual Circular Metric Gauges**: Real-time needle indicators for Mount Payload % and 12V Current Draw with green/amber/red thresholds.
+### 2. Static Web Interface (`index.html`)
+- Pure HTML, CSS, and vanilla JavaScript with zero third-party CDNs or frameworks.
+- Classic black/white light and dark themes with a `System / Dark / Light` theme selector (`System` by default).
+- Three live-redrawn 2D technical diagrams:
+  1. Ordered optical train schematic with per-joint coupling labels and backfocus dimensioning.
+  2. Longitudinal marginal ray cone and magnified focal-plane error inset (`ΔB` vs. declared tolerance).
+  3. Front-facing scale projection of the sensor rectangle against the corrected image circle.
+- Per-connection mechanical table, backfocus breakdown table, payload and power tables, constraint log, unspecified datasheet fields (`Unknowns`) table, JSON upload/export, plain-text report copy, and interactive catalog-only Spacer and Thread Adapter solvers.
 
-### 3. Integrated Solvers
-- **Combinatorial Backfocus Spacer Solver**: Solves knapsack combinations of standard extension rings ($2\text{mm}, 5\text{mm}, 10\text{mm}, 15\text{mm}, 20\text{mm}, 30\text{mm}$) to eliminate backfocus deficits.
-- **Adapter Path Matcher**: Computes transition adapters between mismatched thread sizes or genders.
+### 3. Included Browser Rig Presets
+1. `refractor-80-aps-c` — 80 mm f/6 APO + 0.8x reducer + M48/M42 spacers + ASI2600MM (55.0 mm nominal BF, 4.24 kg on 20.0 kg mount = 21.2%). Verdict: `COMPATIBLE`.
+2. `edgehd8-oag-full` — Celestron EdgeHD 8" + 0.7x reducer + OAG + filter wheel with 2.0 mm glass filter (`n = 1.5`, shift `+0.67 mm`, effective BF `104.33 mm` vs `105.0 ± 1.0 mm`; 8.52 kg on 13.0 kg AM5 = 65.5%). Verdict: `COMPATIBLE WITH CONDITIONS`.
+3. `esprit100-full-frame` — Sky-Watcher Esprit 100ED + M68/M54 flattener + ASI6200MM full frame (`43.3 mm` diagonal inside `44.0 mm` image circle; 9.36 kg on 31.8 kg CEM70 = 29.4%). Verdict: `COMPATIBLE`.
+4. `hyperbolic-newtonian-150` — Sharpstar 15028HNT f/2.8 + integrated corrector (`55.0 ± 0.2 mm` BF) + ASI2600MC. Verdict: `COMPATIBLE`.
+5. `pathological-thread-gender-collision` — M48 male-to-male gender collision, M48-to-M42 diameter mismatch, and `-16.50 mm` backfocus deficit. Verdict: `INCOMPATIBLE`.
+6. `pathological-mount-overload-power` — 13.70 kg payload on a 7.0 kg EQ3-2 mount (`195.7%`), 6.70 A continuous / 10.50 A peak draw on a 3.0 A supply, and 28.3 mm sensor diagonal on a 22.0 mm image circle. Verdict: `INCOMPATIBLE`.
+7. `incomplete-specs-unknown` — Unbranded M48 rotator missing thread pitch and `optical_length`, corrector missing `tolerance_mm`, and camera missing current rating. Verdict: `UNKNOWN`.
 
-### 4. In-Browser CLI (`arc:~$`)
-An interactive terminal shell embedded directly in the web app:
-- `help` — List all available commands
-- `rigs` — List benchmark astronomical rigs
-- `load <id>` — Load rig into live visualizer
-- `validate` — Run full subsystem engineering audit
-- `backfocus` — Inspect optical distance vs target
-- `adapters` — Query mechanical coupling status
-- `power` — Inspect DC current and peak amperage
-- `vignetting` — Compute sensor diagonal vs circle
-- `export` — Download rig JSON report
+## Equations and Assumptions
 
----
+1. **Filter refractive focus shift**: `Δz = t * (1 - 1/n)`. Effective optical path behind the corrector is `B_eff = B_mech - Δz`. The rule of thumb `t / 3` applies only when `n = 1.50`.
+2. **Backfocus error**: `ΔB = B_eff - B_req`, measured from the corrector reference plane to the sensor plane.
+3. **Illumination ratio**: `D_sensor = sqrt(W^2 + H^2)`, `R_illum = Ø_circle / D_sensor`. Values below `1.0` indicate corner vignetting.
+4. **Mount load ratio**: `η_mount = (Σ m_payload / C_rated) * 100%`. Values `<= 65%` are treated as optimal for guided astrophotography; `65% < η <= 100%` yields `COMPATIBLE WITH CONDITIONS`; `> 100%` yields `INCOMPATIBLE`.
 
-## 📐 Mathematical & Optical Foundations
+## Local Python Installation & CLI
 
-### 1. Filter Refractive Light Path Displacement
-When a flat optical glass filter of physical thickness $t$ and refractive index $n$ is inserted into a converging beam, the apparent focal plane shifts downstream by:
-$$\Delta z = t \cdot \left(\frac{n - 1}{n}\right)$$
-For standard astronomical filters ($t = 2.0\text{mm}$, $n \approx 1.5$):
-$$\Delta z = 2.0 \cdot \left(\frac{0.5}{1.5}\right) = +0.667\text{mm}$$
-The physical spacing must therefore be increased by $+0.67\text{mm}$ to maintain optimal field flattener performance.
-
-### 2. Sensor Active Diagonal & Vignetting Ratio
-For a sensor of width $W$ and height $H$:
-$$D_{\text{sensor}} = \sqrt{W^2 + H^2}$$
-The illumination coverage ratio relative to the corrected image circle $\Phi_{\text{circle}}$ is:
-$$R_{\text{illum}} = \frac{\Phi_{\text{circle}}}{D_{\text{sensor}}}$$
-- $R_{\text{illum}} \ge 1.0$: Fully illuminated field across all pixels.
-- $R_{\text{illum}} < 1.0$: Geometric vignetting occurs at corners; flat-frame calibration required.
-
-### 3. Equatorial Mount Payload Safety Ratio
-$$\eta_{\text{mount}} = \frac{\sum m_{\text{payload}}}{C_{\text{rated}}} \times 100\%$$
-- $\eta \le 60\% - 65\%$: Optimal for sub-arcsecond autoguiding and wind rejection.
-- $65\% < \eta \le 100\%$: Marginal; acceptable for visual observation or short exposures.
-- $\eta > 100\%$: Mechanical overload; motor stalling, gear wear, or tracking failure.
-
----
-
-## 🔭 Included Benchmark Rig Configurations
-
-1. **`refractor-80-aps-c`**: 80mm ED Triplet ($f/6$) + $0.8\times$ Reducer/Flattener + M48 Spacers + ZWO ASI2600MM ($55.0\text{mm}$ target BF). Verdict: `COMPATIBLE` (Score 100/100).
-2. **`edgehd8-oag-full`**: Celestron EdgeHD 8" + $0.7\times$ Reducer + Celestron OAG + 7-position EFW with $2\text{mm}$ filters ($\Delta z = +0.67\text{mm}$, target $105.0\text{mm}$). Verdict: `COMPATIBLE WITH CONDITIONS` (Score 88/100).
-3. **`esprit100-full-frame`**: Sky-Watcher Esprit 100ED ($f/5.5$) + M54 Dedicated Flattener + ASI6200MM Full Frame ($43.3\text{mm}$ diagonal vs $44.0\text{mm}$ image circle). Verdict: `COMPATIBLE` (Score 98/100).
-4. **`hyperbolic-newtonian-150`**: Sharpstar 15028HNT ($f/2.8$) + Carbon Fiber Tube + ASI2600MC ($55.0\pm 0.2\text{mm}$ critical BF). Verdict: `COMPATIBLE` (Score 100/100).
-5. **`pathological-thread-gender-collision`**: M48 male-to-male collision, M42 thread pitch mismatch, $-16.5\text{mm}$ backfocus deficit. Verdict: `INCOMPATIBLE` (Score 20/100).
-6. **`pathological-mount-overload-power`**: $12.5\text{kg}$ imaging payload on $7.0\text{kg}$ EQ3 mount ($178\%$ overload) with $7.8\text{A}$ current draw on $3.0\text{A}$ power supply. Verdict: `INCOMPATIBLE` (Score 15/100).
-
----
-
-## 🛠️ Local Python Development & CLI
-
-Install via [uv](https://github.com/astral-sh/uv):
+Install with [uv](https://github.com/astral-sh/uv):
 
 ```bash
 git clone https://github.com/lorenhey/astro-rig-compat.git
@@ -92,25 +56,33 @@ uv venv
 uv pip install -e .
 ```
 
-Run test suite:
+Run tests:
+
 ```bash
-pytest tests/ -v
+uv run pytest tests/ -v
 ```
 
-CLI commands:
+CLI usage:
+
 ```bash
-# Validate complete rig
+# Validate a YAML rig definition
 astro-rig-compat check catalog/golden_rig_valid.yaml
 
-# Combinatorial backfocus solver
+# List unspecified fields that may prevent full evaluation
+astro-rig-compat unknowns catalog/golden_rig_valid.yaml
+
+# Solve discrete spacer combinations from the catalog
 astro-rig-compat backfocus 16.5 --tolerance-mm 0.5
 
-# Thread adapter matcher
+# Find a mechanical adapter chain between two ports
 astro-rig-compat adapters metric_thread "54 mm" "0.75 mm" male metric_thread "42 mm" "0.75 mm" female
 ```
 
----
+## Public Domain Dedication (License)
 
-## 📄 License
+All original work in this repository (Python source code, browser interface, CSS, JavaScript, YAML catalogs, tests, and documentation) is dedicated to the **Public Domain** under **CC0 1.0 Universal (`CC0-1.0`)**.
 
-MIT License &bull; Copyright &copy; 2026 Loren (`lorenhey`).
+- Human-readable summary: [https://creativecommons.org/publicdomain/zero/1.0/](https://creativecommons.org/publicdomain/zero/1.0/)
+- Full legal text: [LICENSE](LICENSE)
+
+External third-party Python dependencies installed via `pyproject.toml` / `uv.lock` (`networkx`, `pint`, `pydantic`, `pytest`, `pyyaml`, `rich`, `typer`, `uv_build`) are not part of this repository's original source and retain their respective upstream licenses.
