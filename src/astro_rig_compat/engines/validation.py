@@ -1,3 +1,5 @@
+"""Orquestador principal de validación por subsistemas. / Top-level subsystem validation orchestrator."""
+
 from astro_rig_compat.core.rig import Rig
 from astro_rig_compat.engines.result import OverallValidation, ValidationResult, ValidationState, ValidationMessage
 from astro_rig_compat.engines.mechanical import MechanicalEngine

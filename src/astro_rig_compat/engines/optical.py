@@ -1,3 +1,5 @@
+"""Motor de validación óptica: backfocus, círculo de imagen y viñeteo. / Optical validation engine: backfocus, image circle, and vignetting."""
+
 import networkx as nx
 from astro_rig_compat.core.rig import Rig
 from astro_rig_compat.engines.result import ValidationResult, ValidationState, ValidationMessage

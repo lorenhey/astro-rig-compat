@@ -164,13 +164,22 @@ a:hover {
   gap: 8px;
 }
 
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 14px;
+}
+
 .header-links {
   font-size: 0.88rem;
   display: flex;
   gap: 8px;
 }
 
-/* Theme switch: System / Dark / Light */
+/* Language & Theme switches: ES / EN and System / Dark / Light */
+.lang-control,
 .theme-control {
   display: inline-flex;
   align-items: center;
@@ -724,6 +733,10 @@ a:hover {
 
   .header-meta {
     align-items: flex-start;
+  }
+
+  .header-controls {
+    justify-content: flex-start;
   }
 }
 

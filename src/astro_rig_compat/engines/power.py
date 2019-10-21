@@ -1,3 +1,5 @@
+"""Motor de validación de alimentación eléctrica CC. / DC power budget validation engine."""
+
 from astro_rig_compat.core.rig import Rig
 from astro_rig_compat.engines.result import ValidationResult, ValidationState, ValidationMessage
 from astro_rig_compat.utils.units import ureg

@@ -1,7 +1,7 @@
 [project]
 name = "astro-rig-compat"
-version = "2.0.0"
-description = "Constraint-based astronomical rig compatibility verifier, backfocus solver, and optical train analyzer"
+version = "1.2.0"
+description = "Validador de compatibilidad de trenes astronómicos y solucionador de backfocus/adaptadores / Astronomical rig compatibility validator and backfocus/adapter solver"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12"

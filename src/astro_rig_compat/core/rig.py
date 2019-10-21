@@ -1,3 +1,5 @@
+"""Modelo de equipo astronómico completo y serialización YAML. / Complete astronomical rig model and YAML serialization."""
+
 from typing import Dict, List, Optional, Literal, Annotated
 from pydantic import BaseModel, Field
 from astro_rig_compat.core.components import ComponentType

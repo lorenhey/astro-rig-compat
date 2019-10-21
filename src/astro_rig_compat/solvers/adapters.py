@@ -1,3 +1,5 @@
+"""Solucionador de cadenas de adaptadores mediante grafos dirigidos. / Directed-graph adapter chain solver."""
+
 import networkx as nx
 from typing import List, Optional
 from astro_rig_compat.core.catalog import Catalog

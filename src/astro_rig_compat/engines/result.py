@@ -1,3 +1,5 @@
+"""Tipos de resultados y estados de validación. / Validation result types and states."""
+
 from typing import List, Literal, Optional, Any
 from pydantic import BaseModel
 

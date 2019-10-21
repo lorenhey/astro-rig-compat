@@ -1,3 +1,5 @@
+"""Modelos Pydantic de componentes de trenes astronómicos. / Pydantic models for astronomical rig components."""
+
 from typing import Dict, List, Optional, Literal, Any
 from pydantic import BaseModel, Field
 from astro_rig_compat.core.ports import MechanicalPort, OpticalPort, ElectricalPort, DataPort, ControlPort

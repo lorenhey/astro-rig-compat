@@ -1,3 +1,5 @@
+"""Definiciones de puertos mecánicos, ópticos, eléctricos, de datos y control. / Mechanical, optical, electrical, data, and control port definitions."""
+
 from typing import Optional, Literal
 from pydantic import BaseModel
 from astro_rig_compat.utils.units import Distance, Voltage, Current, DataRate

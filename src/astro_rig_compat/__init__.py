@@ -1,2 +1,5 @@
+"""Motor de compatibilidad de trenes astronómicos. / Astronomical rig compatibility engine."""
+
+
 def main() -> None:
-    print("Hello from astro-rig-compat!")
+    print("astro-rig-compat: Motor de compatibilidad de trenes astronómicos / Astronomical rig compatibility engine")

@@ -1,5 +1,5 @@
 /**
- * astro-rig-compat — Benchmark Rig Catalog (v2.0.0)
+ * astro-rig-compat — Catálogo de equipos de referencia / Benchmark Rig Catalog (v1.2.0)
  * Public Domain — CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
  */
 
@@ -19,12 +19,15 @@
     {
       id: 'refractor-80-aps-c',
       name: 'Refractor 80 mm f/6 + 0.8x Reducer + ASI2600MM (APS-C)',
+      name_es: 'Refractor 80 mm f/6 + Reductor 0.8x + ASI2600MM (APS-C)',
       description: 'Reference imaging train: 55.0 mm nominal backfocus (16.5 mm + 21.0 mm + 17.5 mm camera flange), M48/M42 metric couplings, 4.24 kg payload on 20.0 kg EQ6-R mount (21.2% rated load).',
+      description_es: 'Tren óptico de referencia: 55.0 mm de backfocus nominal (16.5 mm + 21.0 mm + 17.5 mm de brida de cámara), acoples métricos M48/M42, 4.24 kg de carga útil sobre montura EQ6-R de 20.0 kg (21.2% de la capacidad nominal).',
       components: {
         scope: {
           id: 'scope',
           type: 'telescope',
           model: 'Triplet APO 80 mm f/6',
+          model_es: 'Triplete APO 80 mm f/6',
           aperture: '80 mm',
           focal_length: '480 mm',
           f_ratio: 6.0,
@@ -38,6 +41,7 @@
           id: 'reducer',
           type: 'reducer',
           model: '0.8x Focal Reducer / Field Flattener',
+          model_es: 'Reductor focal / aplanador de campo 0.8x',
           reduction_factor: 0.8,
           required_backfocus: '55.0 mm',
           tolerance_mm: 0.5,
@@ -55,6 +59,7 @@
           id: 'spacer1',
           type: 'spacer',
           model: 'M48 Extension Tube 16.5 mm',
+          model_es: 'Tubo de extensión M48 16.5 mm',
           optical_length: '16.5 mm',
           mass: '0.04 kg',
           mechanical_ports: {
@@ -66,6 +71,7 @@
           id: 'spacer2',
           type: 'spacer',
           model: 'M48 to M42 Extension Tube 21.0 mm',
+          model_es: 'Tubo de extensión M48 a M42 21.0 mm',
           optical_length: '21.0 mm',
           mass: '0.05 kg',
           mechanical_ports: {
@@ -104,6 +110,7 @@
           id: 'psu',
           type: 'power_supply',
           model: 'MeanWell 12 V 10 A Supply',
+          model_es: 'Fuente MeanWell 12 V 10 A',
           mass: '0.8 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '10.0 A', peak_current: '12.0 A', polarity: 'center_positive' }
@@ -125,7 +132,9 @@
     {
       id: 'edgehd8-oag-full',
       name: 'Celestron EdgeHD 8" + 0.7x Reducer + OAG + EFW (105 mm BF)',
+      name_es: 'Celestron EdgeHD 8" + Reductor 0.7x + OAG + EFW (105 mm BF)',
       description: 'SCT train requiring 105.0 mm ± 1.0 mm backfocus. Mechanical stack equals 105.0 mm, while a 2.0 mm glass filter (n = 1.5) introduces +0.67 mm focal shift (effective 104.33 mm, Δ = -0.67 mm). Payload is 8.52 kg on 13.0 kg AM5 mount (65.5%).',
+      description_es: 'Tren SCT que requiere 105.0 mm ± 1.0 mm de backfocus. La pila mecánica suma 105.0 mm, mientras que un filtro de vidrio de 2.0 mm (n = 1.5) introduce un desplazamiento focal de +0.67 mm (efectivo 104.33 mm, Δ = -0.67 mm). Carga útil de 8.52 kg en montura AM5 de 13.0 kg (65.5%).',
       components: {
         scope: {
           id: 'scope',
@@ -144,6 +153,7 @@
           id: 'reducer',
           type: 'reducer',
           model: 'EdgeHD 8" 0.7x Focal Reducer',
+          model_es: 'Reductor focal EdgeHD 8" 0.7x',
           reduction_factor: 0.7,
           required_backfocus: '105.0 mm',
           tolerance_mm: 1.0,
@@ -160,6 +170,7 @@
           id: 'spacer',
           type: 'spacer',
           model: 'EdgeHD T-Adapter 38.5 mm',
+          model_es: 'Adaptador T EdgeHD 38.5 mm',
           optical_length: '38.5 mm',
           mass: '0.12 kg',
           mechanical_ports: {
@@ -171,6 +182,7 @@
           id: 'oag',
           type: 'oag',
           model: 'Celestron Off-Axis Guider (OAG)',
+          model_es: 'Guía fuera de eje Celestron (OAG)',
           optical_length: '29.0 mm',
           mass: '0.35 kg',
           mechanical_ports: {
@@ -209,6 +221,7 @@
           id: 'mount',
           type: 'mount',
           model: 'ZWO AM5 Harmonic Drive Mount',
+          model_es: 'Montura armónica ZWO AM5',
           payload_capacity: '13.0 kg',
           mass: '5.0 kg',
           mechanical_ports: {
@@ -222,6 +235,7 @@
           id: 'psu',
           type: 'power_supply',
           model: '12 V 8 A Desktop Adapter',
+          model_es: 'Fuente de escritorio 12 V 8 A',
           mass: '0.5 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '8.0 A', peak_current: '10.0 A', polarity: 'center_positive' }
@@ -244,7 +258,9 @@
     {
       id: 'esprit100-full-frame',
       name: 'Esprit 100ED + M54 Flattener + ASI6200MM (Full Frame)',
+      name_es: 'Esprit 100ED + Aplanador M54 + ASI6200MM (Full Frame)',
       description: 'Wide-field full-frame train: 44.0 mm corrected image circle covers 43.3 mm sensor diagonal. M68x1.0 focuser coupling and M54x0.75 downstream path, 9.36 kg payload on 31.8 kg CEM70 mount (29.4%).',
+      description_es: 'Tren de campo amplio full-frame: círculo de imagen corregido de 44.0 mm que cubre la diagonal de 43.3 mm del sensor. Acople de enfocador M68x1.0 y tramo aguas abajo M54x0.75; 9.36 kg de carga útil sobre montura CEM70 de 31.8 kg (29.4%).',
       components: {
         scope: {
           id: 'scope',
@@ -263,6 +279,7 @@
           id: 'flattener',
           type: 'flattener',
           model: 'Esprit 100 Dedicated Field Flattener',
+          model_es: 'Aplanador de campo dedicado Esprit 100',
           required_backfocus: '55.0 mm',
           tolerance_mm: 0.5,
           mass: '0.45 kg',
@@ -278,6 +295,7 @@
           id: 'spacer',
           type: 'spacer',
           model: 'M54 Extension Spacer 17.5 mm',
+          model_es: 'Espaciador de extensión M54 17.5 mm',
           optical_length: '17.5 mm',
           mass: '0.06 kg',
           mechanical_ports: {
@@ -327,6 +345,7 @@
           id: 'psu',
           type: 'power_supply',
           model: '12 V 10 A Stabilized Supply',
+          model_es: 'Fuente estabilizada 12 V 10 A',
           mass: '0.9 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '10.0 A', peak_current: '12.0 A', polarity: 'center_positive' }
@@ -348,7 +367,9 @@
     {
       id: 'hyperbolic-newtonian-150',
       name: 'Sharpstar 15028HNT Astrograph f/2.8 (Tight ±0.2 mm BF)',
+      name_es: 'Astrógrafo Sharpstar 15028HNT f/2.8 (BF estricto ±0.2 mm)',
       description: 'Fast f/2.8 hyperbolic Newtonian with tight 55.0 mm ± 0.2 mm backfocus window (37.5 mm spacer + 17.5 mm camera flange) and 6.18 kg payload on 14.0 kg HEQ5 Pro mount (44.1%).',
+      description_es: 'Newtoniano hiperbólico rápido f/2.8 con tolerancia estricta de 55.0 mm ± 0.2 mm (espaciador de 37.5 mm + brida de cámara de 17.5 mm) y 6.18 kg de carga útil en montura HEQ5 Pro de 14.0 kg (44.1%).',
       components: {
         scope: {
           id: 'scope',
@@ -370,6 +391,7 @@
           id: 'corrector',
           type: 'corrector',
           model: 'Integrated 3-Element Coma Corrector',
+          model_es: 'Corrector de coma integrado de 3 elementos',
           required_backfocus: '55.0 mm',
           tolerance_mm: 0.2,
           mass: '0.4 kg',
@@ -385,6 +407,7 @@
           id: 'spacer',
           type: 'spacer',
           model: 'M48 Spacer Ring 37.5 mm',
+          model_es: 'Anillo espaciador M48 37.5 mm',
           optical_length: '37.5 mm',
           mass: '0.08 kg',
           mechanical_ports: {
@@ -423,6 +446,7 @@
           id: 'psu',
           type: 'power_supply',
           model: '12 V 5 A Supply',
+          model_es: 'Fuente 12 V 5 A',
           mass: '0.4 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '5.0 A', peak_current: '6.0 A', polarity: 'center_positive' }
@@ -443,7 +467,9 @@
     {
       id: 'pathological-thread-gender-collision',
       name: 'Fault Case A: Male-to-Male Collision, M48/M42 Mismatch & -16.5 mm BF',
+      name_es: 'Caso de falla A: Colisión macho-macho, desacople M48/M42 y BF -16.5 mm',
       description: 'Reducer M48 male output meets M48 male spacer input (gender collision); spacer M48 output meets M42 camera input (diameter mismatch); effective backfocus is 38.5 mm vs 55.0 mm required (-16.5 mm deficit).',
+      description_es: 'La salida macho M48 del reductor enfrenta la entrada macho M48 del espaciador (colisión de género); la salida M48 del espaciador enfrenta la entrada M42 de la cámara (desacople de diámetro); el backfocus efectivo es 38.5 mm frente a 55.0 mm requeridos (déficit de -16.5 mm).',
       components: {
         scope: {
           id: 'scope',
@@ -462,6 +488,7 @@
           id: 'reducer',
           type: 'reducer',
           model: '0.8x Reducer M48',
+          model_es: 'Reductor 0.8x M48',
           reduction_factor: 0.8,
           required_backfocus: '55.0 mm',
           tolerance_mm: 0.5,
@@ -478,6 +505,7 @@
           id: 'spacer',
           type: 'spacer',
           model: 'M48 Male-Input Spacer 21.0 mm',
+          model_es: 'Espaciador M48 entrada macho 21.0 mm',
           optical_length: '21.0 mm',
           mass: '0.04 kg',
           mechanical_ports: {
@@ -516,6 +544,7 @@
           id: 'psu',
           type: 'power_supply',
           model: '12 V 5 A Power Adapter',
+          model_es: 'Adaptador de corriente 12 V 5 A',
           mass: '0.3 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '5.0 A', peak_current: '6.0 A', polarity: 'center_positive' }
@@ -536,12 +565,15 @@
     {
       id: 'pathological-mount-overload-power',
       name: 'Fault Case B: Mount Overload (196%) & Power Deficit (6.7 A on 3.0 A)',
+      name_es: 'Caso de falla B: Sobrecarga de montura (196%) y déficit eléctrico (6.7 A en 3.0 A)',
       description: '13.70 kg imaging payload on a 7.0 kg EQ3-2 mount (195.7% rated capacity), 6.70 A continuous / 10.50 A peak draw on a 12 V 3.0 A adapter, and 28.3 mm sensor diagonal exceeding the 22.0 mm image circle.',
+      description_es: 'Carga útil de 13.70 kg sobre montura EQ3-2 de 7.0 kg (195.7% de capacidad nominal), consumo de 6.70 A continuos / 10.50 A pico en adaptador de 12 V 3.0 A, y diagonal de sensor de 28.3 mm que supera el círculo de imagen de 22.0 mm.',
       components: {
         scope: {
           id: 'scope',
           type: 'telescope',
           model: 'Newtonian 250 mm f/4.8 Solid Tube',
+          model_es: 'Newtoniano 250 mm f/4.8 tubo cerrado',
           aperture: '250 mm',
           focal_length: '1200 mm',
           f_ratio: 4.8,
@@ -558,6 +590,7 @@
           id: 'camera',
           type: 'camera',
           model: 'Cooled CMOS Camera + 3x Dew Heaters',
+          model_es: 'Cámara CMOS refrigerada + 3× cintas calefactoras',
           mass: '1.2 kg',
           flange_focal_distance: '17.5 mm',
           sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm', pixel_size: '3.76 um' },
@@ -585,6 +618,7 @@
           id: 'psu',
           type: 'power_supply',
           model: '12 V 3 A Wall Adapter',
+          model_es: 'Adaptador de pared 12 V 3 A',
           mass: '0.2 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '3.0 A', peak_current: '3.5 A', polarity: 'center_positive' }
@@ -603,7 +637,9 @@
     {
       id: 'incomplete-specs-unknown',
       name: 'Incomplete Datasheet: Missing Thread Pitch, Optical Length & Current (UNKNOWN)',
+      name_es: 'Hoja de datos incompleta: faltan paso de rosca, longitud óptica y corriente (UNKNOWN)',
       description: 'Demonstrates non-guessing behavior: unbranded M48 rotator omits thread pitch and optical_length, corrector omits tolerance_mm, and camera omits current draw. Engine returns UNKNOWN instead of assuming defaults.',
+      description_es: 'Demuestra el principio de no suposición: el rotador M48 genérico omite el paso de rosca y optical_length, el corrector omite tolerance_mm y la cámara omite el consumo de corriente. El motor devuelve UNKNOWN en lugar de asumir valores por defecto.',
       components: {
         scope: {
           id: 'scope',
@@ -622,6 +658,7 @@
           id: 'flattener',
           type: 'flattener',
           model: 'Generic 1.0x Field Flattener',
+          model_es: 'Aplanador de campo genérico 1.0x',
           required_backfocus: '55.0 mm',
           mass: '0.30 kg',
           mechanical_ports: {
@@ -636,6 +673,7 @@
           id: 'rotator',
           type: 'rotator',
           model: 'Unbranded M48 Manual Rotator (Incomplete Spec)',
+          model_es: 'Rotador manual M48 genérico (especificación incompleta)',
           mass: '0.18 kg',
           mechanical_ports: {
             in: { interface_family: 'metric_thread', nominal_size: '48 mm', gender: 'female' },
@@ -646,6 +684,7 @@
           id: 'camera',
           type: 'camera',
           model: 'Cooled APS-C Camera (Missing Current Spec)',
+          model_es: 'Cámara APS-C refrigerada (sin dato de corriente)',
           mass: '0.68 kg',
           flange_focal_distance: '17.5 mm',
           sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm' },
@@ -660,6 +699,7 @@
           id: 'mount',
           type: 'mount',
           model: 'EQ5 Class Equatorial Mount',
+          model_es: 'Montura ecuatorial clase EQ5',
           payload_capacity: '10.0 kg',
           mass: '9.0 kg',
           mechanical_ports: {
@@ -673,6 +713,7 @@
           id: 'psu',
           type: 'power_supply',
           model: '12 V 6 A Bench Supply',
+          model_es: 'Fuente de banco 12 V 6 A',
           mass: '0.6 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '6.0 A', peak_current: '8.0 A', polarity: 'center_positive' }
@@ -698,9 +739,27 @@
     return RIGS;
   }
 
+  function getRigName(rig, lang = 'es') {
+    if (!rig) return '';
+    return lang === 'en' ? (rig.name || rig.name_es || '') : (rig.name_es || rig.name || '');
+  }
+
+  function getRigDescription(rig, lang = 'es') {
+    if (!rig) return '';
+    return lang === 'en' ? (rig.description || rig.description_es || '') : (rig.description_es || rig.description || '');
+  }
+
+  function getComponentModel(comp, lang = 'es') {
+    if (!comp) return '';
+    return lang === 'en' ? (comp.model || comp.model_es || comp.id || '') : (comp.model_es || comp.model || comp.id || '');
+  }
+
   return {
     RIGS,
     getRigById,
-    getAllRigs
+    getAllRigs,
+    getRigName,
+    getRigDescription,
+    getComponentModel
   };
 });

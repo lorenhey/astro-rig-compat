@@ -1,3 +1,5 @@
+"""Solucionador combinatorio de espaciadores de backfocus. / Combinatorial backfocus spacer solver."""
+
 from typing import List, Tuple, Optional
 import itertools
 from astro_rig_compat.core.catalog import Catalog
@@ -9,7 +11,7 @@ class SpacerSolver:
         self.spacers = [c for c in catalog.components.values() if c.type == "spacer" and c.optical_length is not None]
         
     def solve(self, missing_distance: Distance, tolerance: Distance = 0.5 * ureg.mm, max_spacers: int = 4) -> List[List[str]]:
-        """Find combinations of spacers that add up to missing_distance within tolerance."""
+        """Busca combinaciones de espaciadores que sumen missing_distance dentro de la tolerancia. / Find combinations of spacers that add up to missing_distance within tolerance."""
         solutions = []
         
         # Simple brute force for combinations up to max_spacers

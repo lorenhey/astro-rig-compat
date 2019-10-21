@@ -1,3 +1,5 @@
+"""Registro de unidades físicas Pint e integración con Pydantic. / Pint physical unit registry and Pydantic integration."""
+
 import pint
 from pydantic import GetCoreSchemaHandler, GetJsonSchemaHandler
 from pydantic_core import CoreSchema, core_schema

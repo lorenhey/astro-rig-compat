@@ -1,3 +1,5 @@
+"""Motor de validación de protocolos de control y software. / Control and software protocol validation engine."""
+
 from astro_rig_compat.core.rig import Rig
 from astro_rig_compat.engines.result import ValidationResult, ValidationState, ValidationMessage
 

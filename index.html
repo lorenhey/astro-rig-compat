@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>astro-rig-compat — Astronomical Rig Compatibility Verifier</title>
-  <meta name="description" content="Constraint-based verifier for astronomical imaging rigs: mechanical thread mating, optical backfocus, image circle coverage, mount payload, and 12 V DC power budgets.">
+  <title>astro-rig-compat — Verificador de compatibilidad de trenes astronómicos</title>
+  <meta name="description" content="Verificador basado en restricciones para equipos de astrofotografía: acoples roscados mecánicos, backfocus óptico, círculo de imagen, carga de montura y presupuesto eléctrico 12 V CC. / Constraint-based verifier for astronomical imaging rigs: mechanical thread mating, optical backfocus, image circle coverage, mount payload, and 12 V DC power budgets.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%23fff' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
   <script>
     (function () {
@@ -12,6 +12,10 @@
         var t = localStorage.getItem('arc-theme');
         if (t === 'dark' || t === 'light') {
           document.documentElement.setAttribute('data-theme', t);
+        }
+        var l = localStorage.getItem('arc-lang');
+        if (l === 'en' || l === 'es') {
+          document.documentElement.setAttribute('lang', l);
         }
       } catch (e) {}
     })();
@@ -23,18 +27,25 @@
   <header class="doc-header">
     <div class="header-top">
       <div class="header-id">
-        <h1 class="site-title">astro-rig-compat <span class="version-tag mono">v2.0.0</span></h1>
-        <p class="site-subtitle">Constraint-based astronomical rig verification: mechanical threads, backfocus, image circle, mount payload, and 12 V DC power.</p>
+        <h1 class="site-title">astro-rig-compat <span class="version-tag mono">v1.2.0</span></h1>
+        <p class="site-subtitle" data-i18n="siteSubtitle">Verificación basada en restricciones de equipos astronómicos: roscas mecánicas, backfocus, círculo de imagen, carga de montura y alimentación 12 V CC.</p>
       </div>
       <div class="header-meta">
-        <div class="theme-control" role="group" aria-label="Color theme">
-          <span class="theme-label">Theme:</span>
-          <button type="button" class="theme-btn is-active" data-theme-choice="system" aria-pressed="true">System</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
-          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+        <div class="header-controls">
+          <div class="lang-control" role="group" aria-label="Idioma / Language" data-i18n-aria-label="langAria">
+            <span class="theme-label" data-i18n="langLabel">Idioma:</span>
+            <button type="button" class="theme-btn is-active" data-lang-choice="es" aria-pressed="true">ES</button>
+            <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+          </div>
+          <div class="theme-control" role="group" aria-label="Tema de color" data-i18n-aria-label="themeAria">
+            <span class="theme-label" data-i18n="themeLabel">Tema:</span>
+            <button type="button" class="theme-btn is-active" data-theme-choice="system" aria-pressed="true" data-i18n="themeSystem">Sistema</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="themeDark">Oscuro</button>
+            <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" data-i18n="themeLight">Claro</button>
+          </div>
         </div>
         <div class="header-links mono">
-          <a href="https://github.com/lorenhey/astro-rig-compat" target="_blank" rel="noopener">Repository</a>
+          <a href="https://github.com/lorenhey/astro-rig-compat" target="_blank" rel="noopener" data-i18n="repoLink">Repositorio</a>
           <span aria-hidden="true">/</span>
           <a href="LICENSE" target="_blank" rel="noopener">CC0-1.0</a>
         </div>
@@ -43,59 +54,59 @@
 
     <div id="controlBar" class="control-bar">
       <div class="control-rig">
-        <label for="rigSelect" class="control-label">Rig preset:</label>
+        <label for="rigSelect" class="control-label" data-i18n="rigPresetLabel">Equipo predefinido:</label>
         <select id="rigSelect" class="native-select"></select>
       </div>
       <div class="control-actions">
-        <label for="fileInput" class="action-btn" title="Load a local rig JSON file (or drop onto this bar)">Load JSON…</label>
+        <label for="fileInput" class="action-btn" title="Cargar un archivo JSON local de equipo (o arrastrarlo sobre esta barra)" data-i18n="loadJsonBtn" data-i18n-title="loadJsonTitle">Cargar JSON…</label>
         <input type="file" id="fileInput" accept=".json" class="sr-only">
-        <button type="button" id="btnExportJson" class="action-btn">Export JSON</button>
-        <button type="button" id="btnCopySummary" class="action-btn">Copy report</button>
+        <button type="button" id="btnExportJson" class="action-btn" data-i18n="exportJsonBtn">Exportar JSON</button>
+        <button type="button" id="btnCopySummary" class="action-btn" data-i18n="copyReportBtn">Copiar informe</button>
       </div>
       <div id="statusNotice" class="status-notice mono" role="status" aria-live="polite"></div>
     </div>
   </header>
 
   <div class="doc-layout">
-    <aside class="doc-sidebar" aria-label="Verdict and contents">
+    <aside class="doc-sidebar" aria-label="Veredicto y contenido" data-i18n-aria-label="sidebarAria">
       <section class="sidebar-block">
-        <h2 class="sidebar-heading">Overall State</h2>
-        <div id="sideOverall" class="verdict-code">EVALUATING</div>
+        <h2 class="sidebar-heading" data-i18n="overallStateHeading">Estado general</h2>
+        <div id="sideOverall" class="verdict-code" data-i18n="evaluating">EVALUANDO</div>
         <table class="mini-status-table">
           <tbody>
-            <tr><th scope="row">Mechanical</th><td id="statusMech" class="mono">--</td></tr>
-            <tr><th scope="row">Optical</th><td id="statusOpt" class="mono">--</td></tr>
-            <tr><th scope="row">Power</th><td id="statusPow" class="mono">--</td></tr>
-            <tr><th scope="row">Mounting</th><td id="statusMnt" class="mono">--</td></tr>
+            <tr><th scope="row" data-i18n="subMechanical">Mecánico</th><td id="statusMech" class="mono">--</td></tr>
+            <tr><th scope="row" data-i18n="subOptical">Óptico</th><td id="statusOpt" class="mono">--</td></tr>
+            <tr><th scope="row" data-i18n="subPower">Eléctrico</th><td id="statusPow" class="mono">--</td></tr>
+            <tr><th scope="row" data-i18n="subMounting">Montura</th><td id="statusMnt" class="mono">--</td></tr>
           </tbody>
         </table>
       </section>
 
-      <nav class="sidebar-block" aria-label="Document sections">
-        <h2 class="sidebar-heading">Sections</h2>
+      <nav class="sidebar-block" aria-label="Secciones del documento" data-i18n-aria-label="sectionsAria">
+        <h2 class="sidebar-heading" data-i18n="sectionsHeading">Secciones</h2>
         <ol class="toc-list">
-          <li><a href="#sec-summary">1. Verdict &amp; Summary</a></li>
-          <li><a href="#sec-train">2. Optical Train &amp; Couplings</a></li>
-          <li><a href="#sec-backfocus">3. Backfocus &amp; Ray Cone</a></li>
-          <li><a href="#sec-sensor">4. Sensor &amp; Image Circle</a></li>
-          <li><a href="#sec-budgets">5. Mount &amp; 12 V DC Budget</a></li>
-          <li><a href="#sec-diagnostics">6. Constraint Log &amp; Unknowns</a></li>
-          <li><a href="#sec-solvers">7. Spacer &amp; Adapter Solvers</a></li>
-          <li><a href="#sec-equations">8. Equations &amp; Python CLI</a></li>
+          <li><a href="#sec-summary" data-i18n="toc1">1. Veredicto y resumen</a></li>
+          <li><a href="#sec-train" data-i18n="toc2">2. Tren óptico y acoples</a></li>
+          <li><a href="#sec-backfocus" data-i18n="toc3">3. Backfocus y cono de rayos</a></li>
+          <li><a href="#sec-sensor" data-i18n="toc4">4. Sensor y círculo de imagen</a></li>
+          <li><a href="#sec-budgets" data-i18n="toc5">5. Montura y presupuesto 12 V CC</a></li>
+          <li><a href="#sec-diagnostics" data-i18n="toc6">6. Restricciones y faltantes</a></li>
+          <li><a href="#sec-solvers" data-i18n="toc7">7. Espaciadores y adaptadores</a></li>
+          <li><a href="#sec-equations" data-i18n="toc8">8. Ecuaciones y CLI Python</a></li>
         </ol>
       </nav>
     </aside>
 
     <main class="doc-main">
-      <!-- Section 1: Verdict & Rig Summary -->
+      <!-- Sección 1: Veredicto y resumen del equipo -->
       <section id="sec-summary" class="doc-section">
-        <h2 class="section-heading">1. Verdict &amp; Rig Summary</h2>
-        <h3 id="rigTitle" class="rig-heading">Loading configuration…</h3>
+        <h2 class="section-heading" data-i18n="sec1Heading">1. Veredicto y resumen del equipo</h2>
+        <h3 id="rigTitle" class="rig-heading" data-i18n="loadingConfig">Cargando configuración…</h3>
         <p id="rigDesc" class="rig-desc"></p>
 
         <div class="verdict-strip">
           <div class="verdict-strip-left">
-            <span class="verdict-prefix mono">VERDICT:</span>
+            <span class="verdict-prefix mono" data-i18n="verdictPrefix">VEREDICTO:</span>
             <span id="mainVerdictState" class="verdict-code">--</span>
           </div>
           <div id="mainVerdictCounts" class="verdict-counts mono"></div>
@@ -105,9 +116,9 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Subsystem / Role</th>
-                <th scope="col">Component</th>
-                <th scope="col">Key Parameters</th>
+                <th scope="col" data-i18n="thSubsystemRole">Subsistema / Rol</th>
+                <th scope="col" data-i18n="thComponent">Componente</th>
+                <th scope="col" data-i18n="thKeyParams">Parámetros clave</th>
               </tr>
             </thead>
             <tbody id="rigSpecTableBody"></tbody>
@@ -115,13 +126,13 @@
         </div>
       </section>
 
-      <!-- Section 2: Optical Train & Mechanical Couplings -->
+      <!-- Sección 2: Tren óptico y acoples mecánicos -->
       <section id="sec-train" class="doc-section">
-        <h2 class="section-heading">2. Optical Train &amp; Mechanical Couplings</h2>
+        <h2 class="section-heading" data-i18n="sec2Heading">2. Tren óptico y acoples mecánicos</h2>
         <figure class="tech-figure">
           <canvas id="canvasOpticalTrain" class="tech-canvas" height="320"></canvas>
-          <figcaption class="figure-caption">
-            Figure 1. Ordered optical train from objective to sensor plane. Each joint is evaluated independently for interface family, metric thread diameter, pitch, and male-to-female mating.
+          <figcaption class="figure-caption" data-i18n="fig1Caption">
+            Figura 1. Tren óptico ordenado desde el objetivo hasta el plano del sensor. Cada unión se evalúa de forma independiente según familia de interfaz, diámetro de rosca métrica, paso y acople macho-hembra.
           </figcaption>
         </figure>
 
@@ -129,11 +140,11 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Coupling (Upstream &rarr; Downstream)</th>
-                <th scope="col">Thread / Interface</th>
-                <th scope="col">Gender</th>
-                <th scope="col">Status</th>
-                <th scope="col">Evaluation</th>
+                <th scope="col" data-i18n="thCoupling">Acople (Aguas arriba → Aguas abajo)</th>
+                <th scope="col" data-i18n="thThreadInterface">Rosca / Interfaz</th>
+                <th scope="col" data-i18n="thGender">Género</th>
+                <th scope="col" data-i18n="thStatus">Estado</th>
+                <th scope="col" data-i18n="thEvaluation">Evaluación</th>
               </tr>
             </thead>
             <tbody id="connectionsTableBody"></tbody>
@@ -141,19 +152,19 @@
         </div>
       </section>
 
-      <!-- Section 3: Backfocus & Longitudinal Ray Cone -->
+      <!-- Sección 3: Backfocus y cono longitudinal de rayos -->
       <section id="sec-backfocus" class="doc-section">
-        <h2 class="section-heading">3. Backfocus &amp; Longitudinal Ray Cone</h2>
+        <h2 class="section-heading" data-i18n="sec3Heading">3. Backfocus y cono longitudinal de rayos</h2>
         <p id="backfocusSummaryLine" class="mono summary-line"></p>
 
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Component (Downstream of Corrector)</th>
-                <th scope="col">Role</th>
-                <th scope="col" class="num">Mechanical Length</th>
-                <th scope="col" class="num">Filter Shift / Delta</th>
+                <th scope="col" data-i18n="thCompDownstream">Componente (aguas abajo del corrector)</th>
+                <th scope="col" data-i18n="thRole">Rol</th>
+                <th scope="col" class="num" data-i18n="thMechLength">Longitud mecánica</th>
+                <th scope="col" class="num" data-i18n="thFilterShift">Desplaz. filtro / Delta</th>
               </tr>
             </thead>
             <tbody id="backfocusTableBody"></tbody>
@@ -162,24 +173,24 @@
 
         <figure class="tech-figure">
           <canvas id="canvasRayCone" class="tech-canvas" height="280"></canvas>
-          <figcaption class="figure-caption">
-            Figure 2. Left: marginal beam convergence at the effective focal ratio. Right: magnified view around the corrector nominal focal plane showing declared tolerance (when known) and actual sensor displacement ΔB.
+          <figcaption class="figure-caption" data-i18n="fig2Caption">
+            Figura 2. Izquierda: convergencia del haz marginal con la relación focal efectiva. Derecha: vista ampliada alrededor del plano focal nominal del corrector mostrando la tolerancia declarada (cuando se conoce) y el corrimiento real del sensor ΔB.
           </figcaption>
         </figure>
       </section>
 
-      <!-- Section 4: Sensor Geometry & Image Circle -->
+      <!-- Sección 4: Geometría del sensor y círculo de imagen -->
       <section id="sec-sensor" class="doc-section">
-        <h2 class="section-heading">4. Sensor Geometry &amp; Image Circle</h2>
+        <h2 class="section-heading" data-i18n="sec4Heading">4. Geometría del sensor y círculo de imagen</h2>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Active Area (W × H)</th>
-                <th scope="col">Sensor Diagonal (D)</th>
-                <th scope="col">Image Circle (Ø)</th>
-                <th scope="col">Ratio (Ø / D)</th>
-                <th scope="col">Illumination Assessment</th>
+                <th scope="col" data-i18n="thActiveArea">Área activa (An × Al)</th>
+                <th scope="col" data-i18n="thSensorDiag">Diagonal del sensor (D)</th>
+                <th scope="col" data-i18n="thImageCircle">Círculo de imagen (Ø)</th>
+                <th scope="col" data-i18n="thRatio">Relación (Ø / D)</th>
+                <th scope="col" data-i18n="thIllumAssess">Evaluación de iluminación</th>
               </tr>
             </thead>
             <tbody id="sensorTableBody"></tbody>
@@ -188,75 +199,75 @@
 
         <figure class="tech-figure">
           <canvas id="canvasSensor" class="tech-canvas" height="300"></canvas>
-          <figcaption class="figure-caption">
-            Figure 3. Front-facing scale projection of the rectangular sensor active area against the minimum corrected image circle declared along the optical path.
+          <figcaption class="figure-caption" data-i18n="fig3Caption">
+            Figura 3. Proyección frontal a escala del área activa rectangular del sensor frente al menor círculo de imagen corregido declarado a lo largo del tren óptico.
           </figcaption>
         </figure>
       </section>
 
-      <!-- Section 5: Mount Payload & 12 V DC Budget -->
+      <!-- Sección 5: Carga de montura y presupuesto eléctrico 12 V CC -->
       <section id="sec-budgets" class="doc-section">
-        <h2 class="section-heading">5. Mount Payload &amp; 12 V DC Electrical Budget</h2>
+        <h2 class="section-heading" data-i18n="sec5Heading">5. Carga de montura y presupuesto eléctrico 12 V CC</h2>
 
-        <h3 class="sub-heading">5.1 Mount Payload Breakdown</h3>
+        <h3 class="sub-heading" data-i18n="sec51Heading">5.1 Desglose de carga útil en la montura</h3>
         <div id="payloadMeter" class="meter-block"></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Mounted Component</th>
-                <th scope="col">Type</th>
-                <th scope="col" class="num">Mass</th>
+                <th scope="col" data-i18n="thMountedComp">Componente montado</th>
+                <th scope="col" data-i18n="thType">Tipo</th>
+                <th scope="col" class="num" data-i18n="thMass">Masa</th>
               </tr>
             </thead>
             <tbody id="payloadTableBody"></tbody>
           </table>
         </div>
 
-        <h3 class="sub-heading">5.2 12 V DC Power Distribution Budget</h3>
+        <h3 class="sub-heading" data-i18n="sec52Heading">5.2 Presupuesto de distribución eléctrica 12 V CC</h3>
         <div id="powerMeter" class="meter-block"></div>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Consumer</th>
-                <th scope="col" class="num">Voltage</th>
-                <th scope="col">Polarity</th>
-                <th scope="col" class="num">Continuous</th>
-                <th scope="col" class="num">Peak</th>
+                <th scope="col" data-i18n="thConsumer">Consumidor</th>
+                <th scope="col" class="num" data-i18n="thVoltage">Tensión</th>
+                <th scope="col" data-i18n="thPolarity">Polaridad</th>
+                <th scope="col" class="num" data-i18n="thContinuous">Continua</th>
+                <th scope="col" class="num" data-i18n="thPeak">Pico</th>
               </tr>
             </thead>
             <tbody id="powerTableBody"></tbody>
           </table>
         </div>
-        <p class="table-footnote muted">* When a component omits peak current but specifies continuous current, continuous current is shown as a lower bound.</p>
+        <p class="table-footnote muted" data-i18n="powerFootnote">* Cuando un componente omite la corriente pico pero especifica la corriente continua, se muestra la corriente continua como cota inferior.</p>
       </section>
 
-      <!-- Section 6: Constraint Log & Missing Data -->
+      <!-- Sección 6: Registro de restricciones y parámetros no especificados -->
       <section id="sec-diagnostics" class="doc-section">
-        <h2 class="section-heading">6. Constraint Log &amp; Unspecified Parameters</h2>
+        <h2 class="section-heading" data-i18n="sec6Heading">6. Registro de restricciones y parámetros no especificados</h2>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Severity</th>
-                <th scope="col">Subsystem</th>
-                <th scope="col">Finding</th>
+                <th scope="col" data-i18n="thSeverity">Severidad</th>
+                <th scope="col" data-i18n="thSubsystem">Subsistema</th>
+                <th scope="col" data-i18n="thFinding">Hallazgo</th>
               </tr>
             </thead>
             <tbody id="diagnosticsTableBody"></tbody>
           </table>
         </div>
 
-        <h3 class="sub-heading">6.1 Missing Datasheet Fields (Unknowns)</h3>
-        <p class="section-note">Missing specifications are reported as <code class="mono">UNKNOWN</code> rather than silently substituted with defaults.</p>
+        <h3 class="sub-heading" data-i18n="sec61Heading">6.1 Campos faltantes de hoja de datos (Unknowns)</h3>
+        <p class="section-note" data-i18n-html="sec61Note">Las especificaciones faltantes se informan como <code class="mono">UNKNOWN</code> en lugar de sustituirse silenciosamente por valores por defecto.</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Component ID</th>
-                <th scope="col">Model</th>
-                <th scope="col">Unspecified Parameters</th>
+                <th scope="col" data-i18n="thCompId">ID de componente</th>
+                <th scope="col" data-i18n="thModel">Modelo</th>
+                <th scope="col" data-i18n="thUnspecified">Parámetros no especificados</th>
               </tr>
             </thead>
             <tbody id="unknownsTableBody"></tbody>
@@ -264,45 +275,45 @@
         </div>
       </section>
 
-      <!-- Section 7: Interactive Solvers -->
+      <!-- Sección 7: Solucionadores interactivos -->
       <section id="sec-solvers" class="doc-section">
-        <h2 class="section-heading">7. Spacer &amp; Adapter Solvers</h2>
+        <h2 class="section-heading" data-i18n="sec7Heading">7. Solucionadores de espaciadores y adaptadores</h2>
 
         <fieldset class="solver-fieldset">
-          <legend>7.1 Backfocus Spacer Combination Solver (Catalog Only)</legend>
-          <p class="section-note">Searches discrete combinations of up to 4 standard extension rings within a single metric thread series so incompatible diameters are never stacked together.</p>
+          <legend data-i18n="sec71Legend">7.1 Solucionador de combinaciones de espaciadores de backfocus (solo catálogo)</legend>
+          <p class="section-note" data-i18n="sec71Note">Busca combinaciones discretas de hasta 4 anillos de extensión estándar dentro de una única serie métrica para no apilar nunca diámetros incompatibles.</p>
           <form id="spacerSolverForm" class="solver-form">
             <div class="field-group">
-              <label for="solverDistInput">Missing distance (mm)</label>
+              <label for="solverDistInput" data-i18n="lblMissingDist">Distancia faltante (mm)</label>
               <input type="number" id="solverDistInput" class="native-input mono" value="16.5" step="0.1" min="0.1" required>
             </div>
             <div class="field-group">
-              <label for="solverTolInput">Tolerance (± mm)</label>
+              <label for="solverTolInput" data-i18n="lblTolerance">Tolerancia (± mm)</label>
               <input type="number" id="solverTolInput" class="native-input mono" value="0.5" step="0.05" min="0.05" required>
             </div>
             <div class="field-group">
-              <label for="solverThreadSelect">Thread series</label>
+              <label for="solverThreadSelect" data-i18n="lblThreadSeries">Serie de rosca</label>
               <select id="solverThreadSelect" class="native-select mono">
                 <option value="M48x0.75">M48×0.75</option>
                 <option value="M54x0.75">M54×0.75</option>
                 <option value="M42x0.75">M42×0.75</option>
-                <option value="ALL">All series (grouped)</option>
+                <option value="ALL" data-i18n="optAllSeries">Todas las series (agrupadas)</option>
               </select>
             </div>
             <div class="field-actions">
-              <button type="submit" class="action-btn action-primary">Solve spacers</button>
-              <button type="button" id="btnUseRigDeficit" class="action-btn">Use active rig deficit</button>
+              <button type="submit" class="action-btn action-primary" data-i18n="btnSolveSpacers">Resolver espaciadores</button>
+              <button type="button" id="btnUseRigDeficit" class="action-btn" data-i18n="btnUseDeficit">Usar déficit del equipo activo</button>
             </div>
           </form>
           <div id="solverResults" class="solver-results table-wrap"></div>
         </fieldset>
 
         <fieldset class="solver-fieldset">
-          <legend>7.2 Metric Thread Adapter Chain Lookup (Catalog Only)</legend>
-          <p class="section-note">Evaluates direct mating or shortest chain (up to 3 parts) using only adapters present in the catalog. Never fabricates nonexistent parts.</p>
+          <legend data-i18n="sec72Legend">7.2 Búsqueda de cadena de adaptadores de rosca métrica (solo catálogo)</legend>
+          <p class="section-note" data-i18n="sec72Note">Evalúa el acople directo o la cadena más corta (hasta 3 piezas) usando únicamente adaptadores presentes en el catálogo. Nunca inventa piezas inexistentes.</p>
           <form id="adapterSolverForm" class="solver-form">
             <div class="field-group">
-              <label for="adapterFromThread">Upstream thread</label>
+              <label for="adapterFromThread" data-i18n="lblUpThread">Rosca aguas arriba</label>
               <select id="adapterFromThread" class="native-select mono">
                 <option value="M68x1.0">M68×1.0</option>
                 <option value="M54x0.75">M54×0.75</option>
@@ -311,14 +322,14 @@
               </select>
             </div>
             <div class="field-group">
-              <label for="adapterFromGender">Upstream gender</label>
+              <label for="adapterFromGender" data-i18n="lblUpGender">Género aguas arriba</label>
               <select id="adapterFromGender" class="native-select mono">
-                <option value="male" selected>male</option>
-                <option value="female">female</option>
+                <option value="male" selected data-i18n="optMale">macho</option>
+                <option value="female" data-i18n="optFemale">hembra</option>
               </select>
             </div>
             <div class="field-group">
-              <label for="adapterToThread">Downstream thread</label>
+              <label for="adapterToThread" data-i18n="lblDownThread">Rosca aguas abajo</label>
               <select id="adapterToThread" class="native-select mono">
                 <option value="M68x1.0">M68×1.0</option>
                 <option value="M54x0.75">M54×0.75</option>
@@ -327,52 +338,52 @@
               </select>
             </div>
             <div class="field-group">
-              <label for="adapterToGender">Downstream gender</label>
+              <label for="adapterToGender" data-i18n="lblDownGender">Género aguas abajo</label>
               <select id="adapterToGender" class="native-select mono">
-                <option value="female" selected>female</option>
-                <option value="male">male</option>
+                <option value="female" selected data-i18n="optFemale">hembra</option>
+                <option value="male" data-i18n="optMale">macho</option>
               </select>
             </div>
             <div class="field-actions">
-              <button type="submit" class="action-btn action-primary">Find adapter chain</button>
+              <button type="submit" class="action-btn action-primary" data-i18n="btnFindAdapters">Buscar cadena de adaptadores</button>
             </div>
           </form>
           <div id="adapterResults" class="solver-results table-wrap"></div>
         </fieldset>
       </section>
 
-      <!-- Section 8: Equations, Assumptions & Python CLI -->
+      <!-- Sección 8: Ecuaciones, supuestos y CLI en Python -->
       <section id="sec-equations" class="doc-section">
-        <h2 class="section-heading">8. Equations, Assumptions &amp; Python CLI</h2>
+        <h2 class="section-heading" data-i18n="sec8Heading">8. Ecuaciones, supuestos y CLI en Python</h2>
 
         <dl class="formula-list">
-          <dt>1. Filter Refractive Focus Shift</dt>
+          <dt data-i18n="eq1Title">1. Desplazamiento refractivo de foco por filtro</dt>
           <dd>
             <div class="formula-line mono">Δz = t · (1 − 1 / n)</div>
-            <p>A plane-parallel glass filter of thickness <em>t</em> and refractive index <em>n</em> shifts the converging focal plane downstream by Δz. Effective optical path behind the corrector is therefore <code>B<sub>eff</sub> = B<sub>mech</sub> − Δz</code>, meaning mechanical spacing must increase by +Δz to compensate. The common rule of thumb <code>t / 3</code> is only a special case for <code>n = 1.50</code> (e.g., fused silica at <code>n ≈ 1.46</code> shifts by <code>0.315 · t</code>, not <code>0.333 · t</code>).</p>
+            <p data-i18n-html="eq1Body">Un filtro de vidrio plano-paralelo de espesor <em>t</em> e índice de refracción <em>n</em> desplaza el plano focal convergente aguas abajo en Δz. Por lo tanto, el camino óptico efectivo detrás del corrector es <code>B<sub>eff</sub> = B<sub>mech</sub> − Δz</code>, lo que implica aumentar el espaciado mecánico en +Δz para compensar. La regla práctica habitual <code>t / 3</code> es solo un caso particular para <code>n = 1.50</code> (por ejemplo, sílice fundida con <code>n ≈ 1.46</code> desplaza <code>0.315 · t</code>, no <code>0.333 · t</code>).</p>
           </dd>
 
-          <dt>2. Backfocus Error</dt>
+          <dt data-i18n="eq2Title">2. Error de backfocus</dt>
           <dd>
             <div class="formula-line mono">ΔB = B<sub>eff</sub> − B<sub>req</sub> = (Σ L<sub>i</sub> + FFD − Σ Δz<sub>j</sub>) − B<sub>req</sub></div>
-            <p>Measured from the corrector reference plane to the imaging sensor plane, where <code>L<sub>i</sub></code> are downstream mechanical optical lengths and <code>FFD</code> is camera flange focal distance. Negative ΔB means spacers must be added; positive ΔB means the train is too long.</p>
+            <p data-i18n-html="eq2Body">Medido desde el plano de referencia del corrector hasta el plano del sensor, donde <code>L<sub>i</sub></code> son las longitudes ópticas mecánicas aguas abajo y <code>FFD</code> es la distancia de brida focal de la cámara. Un ΔB negativo indica que faltan espaciadores; un ΔB positivo indica que el tren es demasiado largo.</p>
           </dd>
 
-          <dt>3. Sensor Diagonal &amp; Illumination Coverage</dt>
+          <dt data-i18n="eq3Title">3. Diagonal del sensor y cobertura de iluminación</dt>
           <dd>
             <div class="formula-line mono">D<sub>sensor</sub> = √(W<sup>2</sup> + H<sup>2</sup>), &nbsp;&nbsp; R<sub>illum</sub> = Ø<sub>circle</sub> / D<sub>sensor</sub></div>
-            <p>When <code>R<sub>illum</sub> &lt; 1.0</code>, the sensor corners extend beyond the corrected image circle and optical vignetting or edge aberrations occur.</p>
+            <p data-i18n-html="eq3Body">Cuando <code>R<sub>illum</sub> &lt; 1.0</code>, las esquinas del sensor exceden el círculo de imagen corregido y aparecen viñeteo óptico o aberraciones de borde.</p>
           </dd>
 
-          <dt>4. Equatorial Mount Payload &amp; 12 V DC Budget</dt>
+          <dt data-i18n="eq4Title">4. Carga de montura ecuatorial y presupuesto 12 V CC</dt>
           <dd>
             <div class="formula-line mono">η<sub>mount</sub> = (Σ m<sub>payload</sub> / C<sub>rated</sub>) × 100%, &nbsp;&nbsp; I<sub>cont</sub> = Σ I<sub>k,cont</sub> &le; I<sub>PSU</sub></div>
-            <p>Manufacturers usually state <code>C<sub>rated</sub></code> for visual loads. For long-exposure autoguided astrophotography, <code>η<sub>mount</sub> &le; 65%</code> is treated as a conservative operational guideline (<code>COMPATIBLE WITH CONDITIONS</code> between 65% and 100%; <code>INCOMPATIBLE</code> above 100%).</p>
+            <p data-i18n-html="eq4Body">Los fabricantes suelen declarar <code>C<sub>rated</sub></code> para carga visual. Para astrofotografía autoguiada de larga exposición se toma <code>η<sub>mount</sub> &le; 65%</code> como criterio operativo conservador (<code>COMPATIBLE CON CONDICIONES</code> entre 65% y 100%; <code>INCOMPATIBLE</code> por encima de 100%).</p>
           </dd>
         </dl>
 
-        <h3 class="sub-heading">8.1 Local Python CLI Reference</h3>
-        <p class="section-note">For YAML rig validation, NetworkX adapter graph solving, and automated CI checks, use the Python package CLI included in this repository:</p>
+        <h3 class="sub-heading" data-i18n="sec81Heading">8.1 Referencia de la CLI local en Python</h3>
+        <p class="section-note" data-i18n="sec81Note">Para validar equipos en YAML, resolver grafos de adaptadores con NetworkX y ejecutar verificaciones automáticas en CI, use la CLI del paquete Python incluida en este repositorio:</p>
         <pre class="code-block"><code>astro-rig-compat check catalog/golden_rig_valid.yaml
 astro-rig-compat unknowns catalog/golden_rig_valid.yaml
 astro-rig-compat backfocus 16.5 --tolerance-mm 0.5
@@ -382,12 +393,12 @@ astro-rig-compat adapters metric_thread "54 mm" "0.75 mm" male metric_thread "42
   </div>
 
   <footer class="doc-footer">
-    <p>
-      <strong>astro-rig-compat v2.0.0</strong> &mdash;
-      Original source code, catalogs, documentation, and web interface are dedicated to the
-      <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">Public Domain — CC0 1.0 Universal</a>
+    <p data-i18n-html="footerHtml">
+      <strong>astro-rig-compat v1.2.0</strong> &mdash;
+      El código fuente original, los catálogos, la documentación y la interfaz web se dedican al
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">Dominio Público — CC0 1.0 Universal</a>
       (<a href="LICENSE" target="_blank" rel="noopener">LICENSE</a>).
-      External Python package dependencies retain their respective upstream licenses.
+      Las dependencias externas de paquetes Python conservan sus respectivas licencias originales.
       &mdash;
       <a href="https://github.com/lorenhey/astro-rig-compat" target="_blank" rel="noopener">github.com/lorenhey/astro-rig-compat</a>
     </p>

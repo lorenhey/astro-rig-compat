@@ -1,5 +1,5 @@
 /**
- * astro-rig-compat — Technical 2D Optical & Mechanical Diagrams (v2.0.0)
+ * astro-rig-compat — Diagramas técnicos 2D ópticos y mecánicos / Technical 2D Optical & Mechanical Diagrams (v1.2.0)
  * Public Domain — CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
  */
 
@@ -13,6 +13,41 @@
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
+
+  const TYPE_LABELS_ES = {
+    telescope: 'TELESCOPIO',
+    reducer: 'REDUCTOR',
+    flattener: 'APLANADOR',
+    corrector: 'CORRECTOR',
+    spacer: 'ESPACIADOR',
+    adapter: 'ADAPTADOR',
+    oag: 'OAG',
+    filter_wheel: 'RUEDA FILTROS',
+    filter: 'FILTRO',
+    rotator: 'ROTADOR',
+    tilt_adjuster: 'AJUSTE TILT',
+    camera: 'CÁMARA',
+    guide_camera: 'CÁMARA GUÍA',
+    focuser: 'ENFOCADOR'
+  };
+
+  function typeLabel(type, isEs) {
+    const key = String(type || '').toLowerCase();
+    if (isEs && TYPE_LABELS_ES[key]) return TYPE_LABELS_ES[key];
+    return String(type || '').replace(/_/g, ' ').toUpperCase();
+  }
+
+  function compModel(comp, isEs) {
+    if (!comp) return '';
+    return isEs ? (comp.model_es || comp.model || comp.id) : (comp.model || comp.model_es || comp.id);
+  }
+
+  function genderInit(g, isEs) {
+    const low = String(g || '?').toLowerCase();
+    if (low === 'male') return 'M';
+    if (low === 'female') return isEs ? 'H' : 'F';
+    return '?';
+  }
 
   function getPalette() {
     const cs = getComputedStyle(document.documentElement);
@@ -131,8 +166,9 @@
   /**
    * Figure 1: Optical Train Schematic (Ordered Mechanical & Optical Path)
    */
-  function drawOpticalTrain(canvas, rig, evalResult) {
+  function drawOpticalTrain(canvas, rig, evalResult, lang = 'es') {
     if (!canvas || !rig || !evalResult) return;
+    const isEs = lang !== 'en';
     const pal = getPalette();
     const { ctx, width, height } = setupCanvas(canvas, 320);
 
@@ -145,7 +181,7 @@
       ctx.fillStyle = pal.muted;
       ctx.font = '13px "Courier New", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('No optical train components to plot.', width / 2, height / 2);
+      ctx.fillText(isEs ? 'No hay componentes del tren óptico para graficar.' : 'No optical train components to plot.', width / 2, height / 2);
       return;
     }
 
@@ -202,17 +238,34 @@
 
       // Dimension above block
       let topLabel = '';
+      let isUnknownDim = false;
+      const unkShort = isEs ? 'DESC.' : 'UNKNOWN';
       if (comp.type === 'telescope') {
         topLabel = comp.aperture && comp.focal_length ? `${comp.aperture} / ${comp.focal_length}` : 'OTA';
       } else if (comp.type === 'camera') {
-        topLabel = comp.flange_focal_distance ? `flange ${comp.flange_focal_distance}` : 'flange UNKNOWN';
+        if (comp.flange_focal_distance) {
+          topLabel = `${isEs ? 'brida' : 'flange'} ${comp.flange_focal_distance}`;
+        } else {
+          topLabel = `${isEs ? 'brida' : 'flange'} ${unkShort}`;
+          isUnknownDim = true;
+        }
       } else if (['reducer', 'flattener', 'corrector'].includes(comp.type)) {
-        topLabel = comp.required_backfocus ? `req BF ${comp.required_backfocus}` : 'req BF UNKNOWN';
+        if (comp.required_backfocus) {
+          topLabel = `${isEs ? 'BF req' : 'req BF'} ${comp.required_backfocus}`;
+        } else {
+          topLabel = `${isEs ? 'BF req' : 'req BF'} ${unkShort}`;
+          isUnknownDim = true;
+        }
       } else {
-        topLabel = comp.optical_length ? `${comp.optical_length}` : 'len UNKNOWN';
+        if (comp.optical_length) {
+          topLabel = `${comp.optical_length}`;
+        } else {
+          topLabel = `${isEs ? 'long' : 'len'} ${unkShort}`;
+          isUnknownDim = true;
+        }
       }
 
-      ctx.fillStyle = topLabel.includes('UNKNOWN') ? pal.unk : pal.muted;
+      ctx.fillStyle = isUnknownDim ? pal.unk : pal.muted;
       ctx.font = '11px "Courier New", Courier, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -225,13 +278,13 @@
       ctx.fillStyle = pal.fg;
       ctx.font = 'bold 11px "Courier New", Courier, monospace';
       ctx.textBaseline = 'middle';
-      const typeStr = String(comp.type || '').replace(/_/g, ' ').toUpperCase();
+      const typeStr = typeLabel(comp.type, isEs);
       ctx.fillText(typeStr, textCenterX, centerY - 14);
 
       // Model name (wrapped cleanly to max 2 lines)
       ctx.fillStyle = pal.muted;
       ctx.font = '11px Helvetica, Arial, sans-serif';
-      const lines = wrapTwoLines(ctx, comp.model || comp.id, textMaxW);
+      const lines = wrapTwoLines(ctx, compModel(comp, isEs), textMaxW);
       if (lines.length === 1) {
         ctx.fillText(lines[0], textCenterX, centerY + 8);
       } else {
@@ -250,14 +303,16 @@
         const jMid = (jx1 + jx2) / 2;
 
         let jColor = pal.ok;
+        let jKind = 'OK';
         let jTag = 'OK';
         if (connInfo) {
-          if (connInfo.state === 'INCOMPATIBLE') { jColor = pal.fail; jTag = 'FAIL'; }
-          else if (connInfo.state === 'UNKNOWN') { jColor = pal.unk; jTag = 'UNK'; }
-          else if (connInfo.state === 'COMPATIBLE WITH CONDITIONS') { jColor = pal.cond; jTag = 'COND'; }
+          if (connInfo.state === 'INCOMPATIBLE') { jColor = pal.fail; jKind = 'FAIL'; jTag = isEs ? 'FALLA' : 'FAIL'; }
+          else if (connInfo.state === 'UNKNOWN') { jColor = pal.unk; jKind = 'UNK'; jTag = isEs ? 'DESC' : 'UNK'; }
+          else if (connInfo.state === 'COMPATIBLE WITH CONDITIONS') { jColor = pal.cond; jKind = 'COND'; jTag = 'COND'; }
         } else {
           jColor = pal.unk;
-          jTag = 'NO LINK';
+          jKind = 'NOLINK';
+          jTag = isEs ? 'SIN UNIÓN' : 'NO LINK';
         }
 
         // Solid coupling bar
@@ -270,7 +325,7 @@
 
         // Joint marker (square for incompatible, diamond for unknown, dot for compatible)
         ctx.fillStyle = jColor;
-        if (jTag === 'FAIL') {
+        if (jKind === 'FAIL') {
           ctx.beginPath();
           ctx.moveTo(jMid - 5, centerY - 5);
           ctx.lineTo(jMid + 5, centerY + 5);
@@ -278,7 +333,7 @@
           ctx.lineTo(jMid - 5, centerY + 5);
           ctx.lineWidth = 2;
           ctx.stroke();
-        } else if (jTag === 'UNK') {
+        } else if (jKind === 'UNK') {
           ctx.fillStyle = pal.bg;
           ctx.strokeStyle = jColor;
           ctx.lineWidth = 1.5;
@@ -294,8 +349,8 @@
 
         // Thread label above/below joint (stacked on two lines when mismatched to avoid clipping)
         if (connInfo) {
-          const gA = (connInfo.fromGender || '?')[0].toUpperCase();
-          const gB = (connInfo.toGender || '?')[0].toUpperCase();
+          const gA = genderInit(connInfo.fromGender, isEs);
+          const gB = genderInit(connInfo.toGender, isEs);
 
           ctx.fillStyle = jColor;
           ctx.font = 'bold 10px "Courier New", Courier, monospace';
@@ -341,11 +396,13 @@
       ctx.stroke();
       ctx.restore();
 
-      let bfLabel = 'Backfocus: UNKNOWN';
+      let bfLabel = isEs ? 'Backfocus: DESCONOCIDO' : 'Backfocus: UNKNOWN';
       let bfColor = pal.unk;
       if (sum.effectiveBackfocus !== null && sum.totalBackfocusTarget !== null) {
         const sign = sum.backfocusDelta > 0 ? '+' : '';
-        bfLabel = `Effective BF: ${sum.effectiveBackfocus.toFixed(2)} mm / Req: ${sum.totalBackfocusTarget.toFixed(2)} mm (Delta: ${sign}${sum.backfocusDelta.toFixed(2)} mm)`;
+        bfLabel = isEs
+          ? `BF efectivo: ${sum.effectiveBackfocus.toFixed(2)} mm / Req: ${sum.totalBackfocusTarget.toFixed(2)} mm (Delta: ${sign}${sum.backfocusDelta.toFixed(2)} mm)`
+          : `Effective BF: ${sum.effectiveBackfocus.toFixed(2)} mm / Req: ${sum.totalBackfocusTarget.toFixed(2)} mm (Delta: ${sign}${sum.backfocusDelta.toFixed(2)} mm)`;
         if (evalResult.subsystems.optical === 'INCOMPATIBLE') bfColor = pal.fail;
         else if (evalResult.subsystems.optical === 'COMPATIBLE WITH CONDITIONS') bfColor = pal.cond;
         else if (evalResult.subsystems.optical === 'UNKNOWN') bfColor = pal.unk;
@@ -358,8 +415,9 @@
   /**
    * Figure 2: Longitudinal Ray Cone & Magnified Focal-Plane Error Inset
    */
-  function drawRayCone(canvas, rig, evalResult) {
+  function drawRayCone(canvas, rig, evalResult, lang = 'es') {
     if (!canvas || !rig || !evalResult) return;
+    const isEs = lang !== 'en';
     const pal = getPalette();
     const { ctx, width, height } = setupCanvas(canvas, 280);
 
@@ -375,7 +433,7 @@
       ctx.fillStyle = pal.muted;
       ctx.font = '13px "Courier New", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('Insufficient telescope aperture or focal length data to trace ray cone (UNKNOWN).', width / 2, height / 2);
+      ctx.fillText(isEs ? 'Datos insuficientes de apertura o distancia focal para trazar el cono de rayos (DESCONOCIDO).' : 'Insufficient telescope aperture or focal length data to trace ray cone (UNKNOWN).', width / 2, height / 2);
       return;
     }
 
@@ -406,7 +464,7 @@
     ctx.fillStyle = pal.fg;
     ctx.font = 'bold 12px "Courier New", Courier, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`A. Marginal Ray Cone (D = ${ap} mm, f_eff = f/${fEff})`, 16, 22);
+    ctx.fillText(isEs ? `A. Cono de rayos marginales (D = ${ap} mm, f_eff = f/${fEff})` : `A. Marginal Ray Cone (D = ${ap} mm, f_eff = f/${fEff})`, 16, 22);
 
     // Optical axis
     ctx.strokeStyle = pal.subtle;
@@ -459,10 +517,10 @@
     ctx.fillStyle = pal.muted;
     ctx.font = '11px "Courier New", Courier, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`Objective Ø ${ap} mm`, objX - 6, cY - objH / 2 - 8);
-    ctx.fillText(`Native fl: ${fl || '?'} mm  |  Cone half-angle: ${halfAngleDeg}°`, 16, height - 14);
+    ctx.fillText(isEs ? `Objetivo Ø ${ap} mm` : `Objective Ø ${ap} mm`, objX - 6, cY - objH / 2 - 8);
+    ctx.fillText(isEs ? `Focal nativa: ${fl || '?'} mm  |  Semiángulo del cono: ${halfAngleDeg}°` : `Native fl: ${fl || '?'} mm  |  Cone half-angle: ${halfAngleDeg}°`, 16, height - 14);
     ctx.textAlign = 'right';
-    ctx.fillText('Focal plane', focalX + 14, cY - sensorBarH / 2 - 8);
+    ctx.fillText(isEs ? 'Plano focal' : 'Focal plane', focalX + 14, cY - sensorBarH / 2 - 8);
     ctx.restore();
 
     // --- RIGHT PANEL: Focal Plane & Backfocus Delta Inset ---
@@ -475,14 +533,14 @@
     ctx.fillStyle = pal.fg;
     ctx.font = 'bold 12px "Courier New", Courier, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText('B. Sensor vs. Design Focus (ΔB)', inLeft, 22);
+    ctx.fillText(isEs ? 'B. Sensor vs. foco de diseño (ΔB)' : 'B. Sensor vs. Design Focus (ΔB)', inLeft, 22);
 
     if (sum.totalBackfocusTarget === null) {
       ctx.fillStyle = pal.muted;
       ctx.font = '12px "Courier New", Courier, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('No corrector backfocus target', inMidX, cY - 6);
-      ctx.fillText('defined for this rig.', inMidX, cY + 12);
+      ctx.fillText(isEs ? 'Sin objetivo de backfocus de corrector' : 'No corrector backfocus target', inMidX, cY - 6);
+      ctx.fillText(isEs ? 'definido para este equipo.' : 'defined for this rig.', inMidX, cY + 12);
       ctx.restore();
       return;
     }
@@ -491,10 +549,10 @@
       ctx.fillStyle = pal.unk;
       ctx.font = 'bold 12px "Courier New", Courier, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('BACKFOCUS DELTA: UNKNOWN', inMidX, cY - 6);
+      ctx.fillText(isEs ? 'DELTA DE BACKFOCUS: DESCONOCIDO' : 'BACKFOCUS DELTA: UNKNOWN', inMidX, cY - 6);
       ctx.font = '11px "Courier New", Courier, monospace';
       ctx.fillStyle = pal.muted;
-      ctx.fillText('Missing optical_length or flange spec.', inMidX, cY + 12);
+      ctx.fillText(isEs ? 'Falta optical_length o brida de cámara.' : 'Missing optical_length or flange spec.', inMidX, cY + 12);
       ctx.restore();
       return;
     }
@@ -578,7 +636,7 @@
     ctx.font = 'bold 11px "Courier New", Courier, monospace';
     ctx.textAlign = 'left';
     const sign = delta > 0 ? '+' : '';
-    const tolStr = tol !== null ? `±${tol.toFixed(2)} mm` : 'UNKNOWN';
+    const tolStr = tol !== null ? `±${tol.toFixed(2)} mm` : (isEs ? 'DESCONOCIDA' : 'UNKNOWN');
     ctx.fillText(`Sensor ΔB: ${sign}${delta.toFixed(2)} mm  |  Tol: ${tolStr}`, inLeft, height - 14);
     ctx.restore();
   }
@@ -586,8 +644,9 @@
   /**
    * Figure 3: Front Projection — Corrected Image Circle vs. Sensor Rectangle
    */
-  function drawSensorIllumination(canvas, rig, evalResult) {
+  function drawSensorIllumination(canvas, rig, evalResult, lang = 'es') {
     if (!canvas || !rig || !evalResult) return;
+    const isEs = lang !== 'en';
     const pal = getPalette();
     const { ctx, width, height } = setupCanvas(canvas, 300);
 
@@ -604,7 +663,7 @@
       ctx.fillStyle = pal.unk;
       ctx.font = '13px "Courier New", Courier, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('Sensor width/height not specified (UNKNOWN).', width / 2, height / 2);
+      ctx.fillText(isEs ? 'Ancho/alto del sensor no especificados (DESCONOCIDO).' : 'Sensor width/height not specified (UNKNOWN).', width / 2, height / 2);
       return;
     }
 
@@ -697,14 +756,24 @@
     const lx0 = 18;
     ctx.fillStyle = pal.fg;
     ctx.font = 'bold 12px "Courier New", Courier, monospace';
-    ctx.fillText('ILLUMINATION GEOMETRY', lx0, 26);
+    ctx.fillText(isEs ? 'GEOMETRÍA DE ILUMINACIÓN' : 'ILLUMINATION GEOMETRY', lx0, 26);
 
     ctx.font = '12px "Courier New", Courier, monospace';
     ctx.fillStyle = pal.muted;
-    ctx.fillText(`Sensor W x H : ${sW_mm.toFixed(1)} x ${sH_mm.toFixed(1)} mm`, lx0, 52);
-    ctx.fillText(`Sensor Diag  : ${sD_mm.toFixed(2)} mm`, lx0, 72);
     ctx.fillText(
-      `Image Circle : ${circle_mm !== null ? circle_mm.toFixed(1) + ' mm' : 'UNKNOWN'}`,
+      isEs ? `Sensor An × Al : ${sW_mm.toFixed(1)} × ${sH_mm.toFixed(1)} mm` : `Sensor W x H : ${sW_mm.toFixed(1)} x ${sH_mm.toFixed(1)} mm`,
+      lx0,
+      52
+    );
+    ctx.fillText(
+      isEs ? `Diag. sensor   : ${sD_mm.toFixed(2)} mm` : `Sensor Diag  : ${sD_mm.toFixed(2)} mm`,
+      lx0,
+      72
+    );
+    ctx.fillText(
+      isEs
+        ? `Círculo imagen : ${circle_mm !== null ? circle_mm.toFixed(1) + ' mm' : 'DESCONOCIDO'}`
+        : `Image Circle : ${circle_mm !== null ? circle_mm.toFixed(1) + ' mm' : 'UNKNOWN'}`,
       lx0,
       92
     );
@@ -712,15 +781,21 @@
     if (circle_mm === null) {
       ctx.fillStyle = pal.unk;
       ctx.font = 'bold 12px "Courier New", Courier, monospace';
-      ctx.fillText('Coverage     : UNKNOWN', lx0, 118);
+      ctx.fillText(isEs ? 'Cobertura      : DESCONOCIDA' : 'Coverage     : UNKNOWN', lx0, 118);
     } else {
       const ratio = circle_mm / sD_mm;
       ctx.fillStyle = vignetted ? pal.fail : pal.ok;
       ctx.font = 'bold 12px "Courier New", Courier, monospace';
-      ctx.fillText(`Ratio Ø / D  : ${ratio.toFixed(2)}`, lx0, 118);
+      ctx.fillText(
+        isEs ? `Relación Ø / D : ${ratio.toFixed(2)}` : `Ratio Ø / D  : ${ratio.toFixed(2)}`,
+        lx0,
+        118
+      );
       ctx.font = '11px "Courier New", Courier, monospace';
       ctx.fillText(
-        vignetted ? 'STATUS: Corner vignetting expected' : 'STATUS: Sensor inside corrected circle',
+        vignetted
+          ? (isEs ? 'ESTADO: Viñeteo esperado en esquinas' : 'STATUS: Corner vignetting expected')
+          : (isEs ? 'ESTADO: Sensor dentro del círculo corregido' : 'STATUS: Sensor inside corrected circle'),
         lx0,
         138
       );

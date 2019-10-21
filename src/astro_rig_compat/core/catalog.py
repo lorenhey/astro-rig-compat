@@ -1,3 +1,5 @@
+"""Cargador de catálogos YAML de componentes astronómicos. / YAML component catalog loader."""
+
 from typing import Dict
 import os
 import yaml
