@@ -1,7 +1,6 @@
 /**
- * AstroRigCompat Benchmark Catalog v2.0.0
- * 6 Realistic Astronomical Rigs: Golden Standards & Pathological Boundary Test Cases
- * (c) 2026 Loren - MIT License
+ * astro-rig-compat — Benchmark Rig Catalog (v2.0.0)
+ * Public Domain — CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
  */
 
 (function (root, factory) {
@@ -16,16 +15,16 @@
   'use strict';
 
   const RIGS = [
-    // 1. Golden Reference: Generic 80mm Refractor + Reducer + Spacers + ASI2600MM (COMPATIBLE)
+    // 1. Reference 80 mm APO + 0.8x Reducer + ASI2600MM (COMPATIBLE)
     {
       id: 'refractor-80-aps-c',
-      name: 'Refractor 80mm f/6 + 0.8x Reducer + ASI2600MM (APS-C)',
-      description: 'Golden reference imaging train: Perfect 55.0 mm backfocus alignment (16.5mm + 21mm + 17.5mm camera flange), M48 thread coupling, EQ6 mount with 32% payload ratio.',
+      name: 'Refractor 80 mm f/6 + 0.8x Reducer + ASI2600MM (APS-C)',
+      description: 'Reference imaging train: 55.0 mm nominal backfocus (16.5 mm + 21.0 mm + 17.5 mm camera flange), M48/M42 metric couplings, 4.24 kg payload on 20.0 kg EQ6-R mount (21.2% rated load).',
       components: {
         scope: {
           id: 'scope',
           type: 'telescope',
-          model: 'Generic Triplet APO 80mm',
+          model: 'Triplet APO 80 mm f/6',
           aperture: '80 mm',
           focal_length: '480 mm',
           f_ratio: 6.0,
@@ -41,8 +40,9 @@
           model: '0.8x Focal Reducer / Field Flattener',
           reduction_factor: 0.8,
           required_backfocus: '55.0 mm',
+          tolerance_mm: 0.5,
           mass: '0.25 kg',
-          optical_length: '0 mm', // focal reference plane
+          optical_length: '0 mm',
           mechanical_ports: {
             in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' },
             out: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' }
@@ -54,7 +54,7 @@
         spacer1: {
           id: 'spacer1',
           type: 'spacer',
-          model: 'M48 Extension Tube 16.5mm',
+          model: 'M48 Extension Tube 16.5 mm',
           optical_length: '16.5 mm',
           mass: '0.04 kg',
           mechanical_ports: {
@@ -65,7 +65,7 @@
         spacer2: {
           id: 'spacer2',
           type: 'spacer',
-          model: 'M48 to M42 Extension Tube 21mm',
+          model: 'M48 to M42 Extension Tube 21.0 mm',
           optical_length: '21.0 mm',
           mass: '0.05 kg',
           mechanical_ports: {
@@ -103,7 +103,7 @@
         psu: {
           id: 'psu',
           type: 'power_supply',
-          model: 'MeanWell 12V 10A Industrial Supply',
+          model: 'MeanWell 12 V 10 A Supply',
           mass: '0.8 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '10.0 A', peak_current: '12.0 A', polarity: 'center_positive' }
@@ -121,11 +121,11 @@
       ]
     },
 
-    // 2. Celestron EdgeHD 8" + 0.7x Reducer + OAG + Filter Wheel (COMPATIBLE WITH CONDITIONS: Filter Refraction)
+    // 2. Celestron EdgeHD 8" + 0.7x Reducer + OAG + EFW (COMPATIBLE WITH CONDITIONS)
     {
       id: 'edgehd8-oag-full',
-      name: 'Celestron EdgeHD 8" + 0.7x Reducer + OAG + EFW (Strict 105mm BF)',
-      description: 'SCT configuration requiring strict 105.0 mm backfocus. Incorporates a 2 mm thick astronomical filter which introduces a +0.67 mm optical displacement.',
+      name: 'Celestron EdgeHD 8" + 0.7x Reducer + OAG + EFW (105 mm BF)',
+      description: 'SCT train requiring 105.0 mm ± 1.0 mm backfocus. Mechanical stack equals 105.0 mm, while a 2.0 mm glass filter (n = 1.5) introduces +0.67 mm focal shift (effective 104.33 mm, Δ = -0.67 mm). Payload is 8.52 kg on 13.0 kg AM5 mount (65.5%).',
       components: {
         scope: {
           id: 'scope',
@@ -159,7 +159,7 @@
         spacer: {
           id: 'spacer',
           type: 'spacer',
-          model: 'EdgeHD T-Adapter 38.5mm',
+          model: 'EdgeHD T-Adapter 38.5 mm',
           optical_length: '38.5 mm',
           mass: '0.12 kg',
           mechanical_ports: {
@@ -169,7 +169,7 @@
         },
         oag: {
           id: 'oag',
-          type: 'spacer',
+          type: 'oag',
           model: 'Celestron Off-Axis Guider (OAG)',
           optical_length: '29.0 mm',
           mass: '0.35 kg',
@@ -181,7 +181,7 @@
         efw: {
           id: 'efw',
           type: 'filter_wheel',
-          model: 'ZWO EFW 8x 1.25" / 31mm',
+          model: 'ZWO EFW 8x 1.25" / 31 mm',
           optical_length: '20.0 mm',
           filter_thickness: '2.0 mm',
           refractive_index: 1.5,
@@ -197,7 +197,7 @@
           model: 'ZWO ASI2600MM Pro',
           mass: '0.70 kg',
           flange_focal_distance: '17.5 mm',
-          sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm' },
+          sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm', pixel_size: '3.76 um' },
           mechanical_ports: {
             in: { interface_family: 'metric_thread', nominal_size: '42 mm', pitch: '0.75 mm', gender: 'female' }
           },
@@ -221,7 +221,7 @@
         psu: {
           id: 'psu',
           type: 'power_supply',
-          model: '12V 8A Desktop Adapter',
+          model: '12 V 8 A Desktop Adapter',
           mass: '0.5 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '8.0 A', peak_current: '10.0 A', polarity: 'center_positive' }
@@ -243,13 +243,13 @@
     // 3. Sky-Watcher Esprit 100ED + Full Frame ASI6200MM (COMPATIBLE)
     {
       id: 'esprit100-full-frame',
-      name: 'Esprit 100ED Super APO + M54 Flattener + ASI6200MM (Full Frame)',
-      description: 'High-end wide-field full-frame rig: 44.0 mm image circle matches 43.3 mm sensor diagonal. M54 large clear aperture eliminates mechanical vignetting.',
+      name: 'Esprit 100ED + M54 Flattener + ASI6200MM (Full Frame)',
+      description: 'Wide-field full-frame train: 44.0 mm corrected image circle covers 43.3 mm sensor diagonal. M68x1.0 focuser coupling and M54x0.75 downstream path, 9.36 kg payload on 31.8 kg CEM70 mount (29.4%).',
       components: {
         scope: {
           id: 'scope',
           type: 'telescope',
-          model: 'Sky-Watcher Esprit 100ED Super APO',
+          model: 'Sky-Watcher Esprit 100ED',
           aperture: '100 mm',
           focal_length: '550 mm',
           f_ratio: 5.5,
@@ -264,6 +264,7 @@
           type: 'flattener',
           model: 'Esprit 100 Dedicated Field Flattener',
           required_backfocus: '55.0 mm',
+          tolerance_mm: 0.5,
           mass: '0.45 kg',
           mechanical_ports: {
             in: { interface_family: 'metric_thread', nominal_size: '68 mm', pitch: '1.0 mm', gender: 'male' },
@@ -276,7 +277,7 @@
         spacer: {
           id: 'spacer',
           type: 'spacer',
-          model: 'M54 Extension Spacer 17.5mm',
+          model: 'M54 Extension Spacer 17.5 mm',
           optical_length: '17.5 mm',
           mass: '0.06 kg',
           mechanical_ports: {
@@ -312,7 +313,7 @@
         mount: {
           id: 'mount',
           type: 'mount',
-          model: 'iOptron CEM70 Center-Balanced Mount',
+          model: 'iOptron CEM70',
           payload_capacity: '31.8 kg',
           mass: '13.6 kg',
           mechanical_ports: {
@@ -325,7 +326,7 @@
         psu: {
           id: 'psu',
           type: 'power_supply',
-          model: '12V 10A Stabilized Supply',
+          model: '12 V 10 A Stabilized Supply',
           mass: '0.9 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '10.0 A', peak_current: '12.0 A', polarity: 'center_positive' }
@@ -343,16 +344,16 @@
       ]
     },
 
-    // 4. Sharpstar 15028HNT Hyperbolic Newtonian (Fast f/2.8 light cone, critical tolerance)
+    // 4. Sharpstar 15028HNT Hyperbolic Newtonian f/2.8 (COMPATIBLE)
     {
       id: 'hyperbolic-newtonian-150',
-      name: 'Sharpstar 15028HNT Carbon Astrograph f/2.8 (Critical Tolerance)',
-      description: 'Ultra-fast hyperbolic carbon fiber Newtonian: f/2.8 steep ray cone with strict 55.0 mm (±0.2 mm) backfocus window and precision M48 coupling.',
+      name: 'Sharpstar 15028HNT Astrograph f/2.8 (Tight ±0.2 mm BF)',
+      description: 'Fast f/2.8 hyperbolic Newtonian with tight 55.0 mm ± 0.2 mm backfocus window (37.5 mm spacer + 17.5 mm camera flange) and 6.18 kg payload on 14.0 kg HEQ5 Pro mount (44.1%).',
       components: {
         scope: {
           id: 'scope',
           type: 'telescope',
-          model: 'Sharpstar 15028HNT Hyperbolic Newtonian',
+          model: 'Sharpstar 15028HNT',
           aperture: '150 mm',
           focal_length: '420 mm',
           f_ratio: 2.8,
@@ -368,7 +369,7 @@
         corrector: {
           id: 'corrector',
           type: 'corrector',
-          model: 'Integrated 3-Element Triplet Coma Corrector',
+          model: 'Integrated 3-Element Coma Corrector',
           required_backfocus: '55.0 mm',
           tolerance_mm: 0.2,
           mass: '0.4 kg',
@@ -383,7 +384,7 @@
         spacer: {
           id: 'spacer',
           type: 'spacer',
-          model: 'Precision Backfocus Ring 37.5mm',
+          model: 'M48 Spacer Ring 37.5 mm',
           optical_length: '37.5 mm',
           mass: '0.08 kg',
           mechanical_ports: {
@@ -394,10 +395,10 @@
         camera: {
           id: 'camera',
           type: 'camera',
-          model: 'ZWO ASI2600MC Pro (Color APS-C)',
+          model: 'ZWO ASI2600MC Pro (APS-C)',
           mass: '0.70 kg',
           flange_focal_distance: '17.5 mm',
-          sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm' },
+          sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm', pixel_size: '3.76 um' },
           mechanical_ports: {
             in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'female' }
           },
@@ -421,7 +422,7 @@
         psu: {
           id: 'psu',
           type: 'power_supply',
-          model: '12V 5A Supply',
+          model: '12 V 5 A Supply',
           mass: '0.4 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '5.0 A', peak_current: '6.0 A', polarity: 'center_positive' }
@@ -438,16 +439,16 @@
       ]
     },
 
-    // 5. Pathological Case A: Mechanical Thread & Gender Collision (INCOMPATIBLE)
+    // 5. Fault Case A: Thread Gender Collision, Diameter Mismatch & Backfocus Deficit (INCOMPATIBLE)
     {
       id: 'pathological-thread-gender-collision',
-      name: 'Pathological A: Thread Gender Collision & Backfocus Deficit (FAIL)',
-      description: 'Severe mechanical faults: Reducer output (M48 male) connects to a spacer with M48 male (two males collision), and camera has M42 thread (M48 vs M42 mismatch), resulting in -16.5 mm backfocus deficit.',
+      name: 'Fault Case A: Male-to-Male Collision, M48/M42 Mismatch & -16.5 mm BF',
+      description: 'Reducer M48 male output meets M48 male spacer input (gender collision); spacer M48 output meets M42 camera input (diameter mismatch); effective backfocus is 38.5 mm vs 55.0 mm required (-16.5 mm deficit).',
       components: {
         scope: {
           id: 'scope',
           type: 'telescope',
-          model: 'Refractor 72mm ED',
+          model: 'Refractor 72 mm ED',
           aperture: '72 mm',
           focal_length: '432 mm',
           f_ratio: 6.0,
@@ -463,6 +464,7 @@
           model: '0.8x Reducer M48',
           reduction_factor: 0.8,
           required_backfocus: '55.0 mm',
+          tolerance_mm: 0.5,
           mass: '0.2 kg',
           mechanical_ports: {
             in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' },
@@ -475,11 +477,11 @@
         spacer: {
           id: 'spacer',
           type: 'spacer',
-          model: 'M48 Faulty Male Spacer 21mm',
+          model: 'M48 Male-Input Spacer 21.0 mm',
           optical_length: '21.0 mm',
           mass: '0.04 kg',
           mechanical_ports: {
-            in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' }, // COLLISION: Two males
+            in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' },
             out: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' }
           }
         },
@@ -489,9 +491,9 @@
           model: 'ZWO ASI533MC Pro',
           mass: '0.50 kg',
           flange_focal_distance: '17.5 mm',
-          sensor: { width: '11.3 mm', height: '11.3 mm', diagonal: '16.0 mm' },
+          sensor: { width: '11.3 mm', height: '11.3 mm', diagonal: '16.0 mm', pixel_size: '3.76 um' },
           mechanical_ports: {
-            in: { interface_family: 'metric_thread', nominal_size: '42 mm', pitch: '0.75 mm', gender: 'female' } // MISMATCH: M48 to M42
+            in: { interface_family: 'metric_thread', nominal_size: '42 mm', pitch: '0.75 mm', gender: 'female' }
           },
           electrical_ports: {
             power_in: { port_type: 'power_in', voltage: '12 V', current: '0.8 A', peak_current: '2.5 A', polarity: 'center_positive' }
@@ -513,7 +515,7 @@
         psu: {
           id: 'psu',
           type: 'power_supply',
-          model: '12V 5A Power Adapter',
+          model: '12 V 5 A Power Adapter',
           mass: '0.3 kg',
           electrical_ports: {
             out1: { port_type: 'power_out', voltage: '12 V', current: '5.0 A', peak_current: '6.0 A', polarity: 'center_positive' }
@@ -530,16 +532,16 @@
       ]
     },
 
-    // 6. Pathological Case B: Mount Overload & Power Brownout Deficit (INCOMPATIBLE)
+    // 6. Fault Case B: Mount Overload & Power Supply Deficit (INCOMPATIBLE)
     {
       id: 'pathological-mount-overload-power',
-      name: 'Pathological B: Severe Mount Overload & Power Brownout (FAIL)',
-      description: 'Dangerous electrical and mechanical mismatch: 11.2 kg imaging payload mounted on an entry-level 7.0 kg mount (160% overload), and 7.8 A current draw on a 3.0 A wall-wart power supply.',
+      name: 'Fault Case B: Mount Overload (196%) & Power Deficit (6.7 A on 3.0 A)',
+      description: '13.70 kg imaging payload on a 7.0 kg EQ3-2 mount (195.7% rated capacity), 6.70 A continuous / 10.50 A peak draw on a 12 V 3.0 A adapter, and 28.3 mm sensor diagonal exceeding the 22.0 mm image circle.',
       components: {
         scope: {
           id: 'scope',
           type: 'telescope',
-          model: 'Heavy 10" Solid Tube Newtonian 250mm',
+          model: 'Newtonian 250 mm f/4.8 Solid Tube',
           aperture: '250 mm',
           focal_length: '1200 mm',
           f_ratio: 4.8,
@@ -547,15 +549,18 @@
           mechanical_ports: {
             focuser_out: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'female' },
             mount: { interface_family: 'dovetail', nominal_size: 'vixen', gender: 'male' }
+          },
+          optical_ports: {
+            out: { image_circle: '22.0 mm' }
           }
         },
         camera: {
           id: 'camera',
           type: 'camera',
-          model: 'Cooled CMOS Camera with 3x Dew Heaters',
+          model: 'Cooled CMOS Camera + 3x Dew Heaters',
           mass: '1.2 kg',
           flange_focal_distance: '17.5 mm',
-          sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm' },
+          sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm', pixel_size: '3.76 um' },
           mechanical_ports: {
             in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' }
           },
@@ -566,8 +571,8 @@
         mount: {
           id: 'mount',
           type: 'mount',
-          model: 'Sky-Watcher EQ3-2 Lightweight Mount',
-          payload_capacity: '7.0 kg', // CRITICAL OVERLOAD: 13.7 kg on 7.0 kg
+          model: 'Sky-Watcher EQ3-2',
+          payload_capacity: '7.0 kg',
           mass: '4.5 kg',
           mechanical_ports: {
             saddle: { interface_family: 'dovetail', nominal_size: 'vixen', gender: 'female' }
@@ -579,15 +584,105 @@
         psu: {
           id: 'psu',
           type: 'power_supply',
-          model: 'Underpowered 12V 3A Wall Adapter',
+          model: '12 V 3 A Wall Adapter',
           mass: '0.2 kg',
           electrical_ports: {
-            out1: { port_type: 'power_out', voltage: '12 V', current: '3.0 A', peak_current: '3.5 A', polarity: 'center_positive' } // CRITICAL DEFICIT
+            out1: { port_type: 'power_out', voltage: '12 V', current: '3.0 A', peak_current: '3.5 A', polarity: 'center_positive' }
           }
         }
       },
       connections: [
         { from_component: 'scope', from_port: 'focuser_out', to_component: 'camera', to_port: 'in', connection_type: 'mechanical' },
+        { from_component: 'scope', from_port: 'mount', to_component: 'mount', to_port: 'saddle', connection_type: 'mechanical' },
+        { from_component: 'psu', from_port: 'out1', to_component: 'mount', to_port: 'power_in', connection_type: 'power' },
+        { from_component: 'psu', from_port: 'out1', to_component: 'camera', to_port: 'power_in', connection_type: 'power' }
+      ]
+    },
+
+    // 7. Incomplete Datasheet Case (UNKNOWN — demonstrates strict non-assumption principle)
+    {
+      id: 'incomplete-specs-unknown',
+      name: 'Incomplete Datasheet: Missing Thread Pitch, Optical Length & Current (UNKNOWN)',
+      description: 'Demonstrates non-guessing behavior: unbranded M48 rotator omits thread pitch and optical_length, corrector omits tolerance_mm, and camera omits current draw. Engine returns UNKNOWN instead of assuming defaults.',
+      components: {
+        scope: {
+          id: 'scope',
+          type: 'telescope',
+          model: 'Refractor 90 mm f/6',
+          aperture: '90 mm',
+          focal_length: '540 mm',
+          f_ratio: 6.0,
+          mass: '3.8 kg',
+          mechanical_ports: {
+            focuser_out: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'female' },
+            mount: { interface_family: 'dovetail', nominal_size: 'vixen', gender: 'male' }
+          }
+        },
+        flattener: {
+          id: 'flattener',
+          type: 'flattener',
+          model: 'Generic 1.0x Field Flattener',
+          required_backfocus: '55.0 mm',
+          mass: '0.30 kg',
+          mechanical_ports: {
+            in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' },
+            out: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' }
+          },
+          optical_ports: {
+            out: { image_circle: '42.0 mm' }
+          }
+        },
+        rotator: {
+          id: 'rotator',
+          type: 'rotator',
+          model: 'Unbranded M48 Manual Rotator (Incomplete Spec)',
+          mass: '0.18 kg',
+          mechanical_ports: {
+            in: { interface_family: 'metric_thread', nominal_size: '48 mm', gender: 'female' },
+            out: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'male' }
+          }
+        },
+        camera: {
+          id: 'camera',
+          type: 'camera',
+          model: 'Cooled APS-C Camera (Missing Current Spec)',
+          mass: '0.68 kg',
+          flange_focal_distance: '17.5 mm',
+          sensor: { width: '23.5 mm', height: '15.7 mm', diagonal: '28.3 mm' },
+          mechanical_ports: {
+            in: { interface_family: 'metric_thread', nominal_size: '48 mm', pitch: '0.75 mm', gender: 'female' }
+          },
+          electrical_ports: {
+            power_in: { port_type: 'power_in', voltage: '12 V', polarity: 'center_positive' }
+          }
+        },
+        mount: {
+          id: 'mount',
+          type: 'mount',
+          model: 'EQ5 Class Equatorial Mount',
+          payload_capacity: '10.0 kg',
+          mass: '9.0 kg',
+          mechanical_ports: {
+            saddle: { interface_family: 'dovetail', nominal_size: 'vixen', gender: 'female' }
+          },
+          electrical_ports: {
+            power_in: { port_type: 'power_in', voltage: '12 V', current: '1.0 A', peak_current: '2.5 A', polarity: 'center_positive' }
+          }
+        },
+        psu: {
+          id: 'psu',
+          type: 'power_supply',
+          model: '12 V 6 A Bench Supply',
+          mass: '0.6 kg',
+          electrical_ports: {
+            out1: { port_type: 'power_out', voltage: '12 V', current: '6.0 A', peak_current: '8.0 A', polarity: 'center_positive' }
+          }
+        }
+      },
+      connections: [
+        { from_component: 'scope', from_port: 'focuser_out', to_component: 'flattener', to_port: 'in', connection_type: 'mechanical' },
+        { from_component: 'flattener', from_port: 'out', to_component: 'rotator', to_port: 'in', connection_type: 'mechanical' },
+        { from_component: 'rotator', from_port: 'out', to_component: 'camera', to_port: 'in', connection_type: 'mechanical' },
         { from_component: 'scope', from_port: 'mount', to_component: 'mount', to_port: 'saddle', connection_type: 'mechanical' },
         { from_component: 'psu', from_port: 'out1', to_component: 'mount', to_port: 'power_in', connection_type: 'power' },
         { from_component: 'psu', from_port: 'out1', to_component: 'camera', to_port: 'power_in', connection_type: 'power' }

@@ -1,7 +1,6 @@
 /**
- * AstroRigCompat Engine v2.0.0
- * Astronomical Equipment Compatibility, Backfocus Solver, Optical Ray Tracing & Constraint Validator
- * (c) 2026 Loren - MIT License
+ * astro-rig-compat — Browser Constraint Engine (v2.0.0)
+ * Public Domain — CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
  */
 
 (function (root, factory) {
@@ -15,350 +14,852 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // Standard Astronomical Spacers Library
   const DEFAULT_SPACERS = [
-    { id: 'm48-0.5', model: 'M48 Fine Tuning Ring 0.5mm', length: 0.5, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm48-1.0', model: 'M48 Fine Tuning Ring 1.0mm', length: 1.0, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm48-2.0', model: 'M48 Spacer 2.0mm', length: 2.0, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm48-5.0', model: 'M48 Extension Tube 5mm', length: 5.0, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm48-10.0', model: 'M48 Extension Tube 10mm', length: 10.0, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm48-16.5', model: 'M48 Extension Tube 16.5mm', length: 16.5, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm48-21.0', model: 'M48 Extension Tube 21mm', length: 21.0, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm48-30.0', model: 'M48 Extension Tube 30mm', length: 30.0, thread: 'M48x0.75', in: 'female', out: 'male' },
-    { id: 'm54-16.5', model: 'M54 Extension Tube 16.5mm', length: 16.5, thread: 'M54x0.75', in: 'female', out: 'male' },
-    { id: 'm54-21.0', model: 'M54 Extension Tube 21mm', length: 21.0, thread: 'M54x0.75', in: 'female', out: 'male' },
-    { id: 'm42-16.5', model: 'M42 Extension Tube 16.5mm', length: 16.5, thread: 'M42x0.75', in: 'female', out: 'male' },
-    { id: 'm42-21.0', model: 'M42 Extension Tube 21mm', length: 21.0, thread: 'M42x0.75', in: 'female', out: 'male' }
+    { id: 'm48-0.5', model: 'M48 Fine Tuning Ring 0.5 mm', length: 0.5, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm48-1.0', model: 'M48 Fine Tuning Ring 1.0 mm', length: 1.0, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm48-2.0', model: 'M48 Spacer 2.0 mm', length: 2.0, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm48-5.0', model: 'M48 Extension Tube 5.0 mm', length: 5.0, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm48-10.0', model: 'M48 Extension Tube 10.0 mm', length: 10.0, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm48-16.5', model: 'M48 Extension Tube 16.5 mm', length: 16.5, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm48-21.0', model: 'M48 Extension Tube 21.0 mm', length: 21.0, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm48-30.0', model: 'M48 Extension Tube 30.0 mm', length: 30.0, thread: 'M48x0.75', in: 'female', out: 'male' },
+    { id: 'm54-1.0', model: 'M54 Fine Tuning Ring 1.0 mm', length: 1.0, thread: 'M54x0.75', in: 'female', out: 'male' },
+    { id: 'm54-2.0', model: 'M54 Spacer 2.0 mm', length: 2.0, thread: 'M54x0.75', in: 'female', out: 'male' },
+    { id: 'm54-5.0', model: 'M54 Extension Tube 5.0 mm', length: 5.0, thread: 'M54x0.75', in: 'female', out: 'male' },
+    { id: 'm54-10.0', model: 'M54 Extension Tube 10.0 mm', length: 10.0, thread: 'M54x0.75', in: 'female', out: 'male' },
+    { id: 'm54-16.5', model: 'M54 Extension Tube 16.5 mm', length: 16.5, thread: 'M54x0.75', in: 'female', out: 'male' },
+    { id: 'm54-21.0', model: 'M54 Extension Tube 21.0 mm', length: 21.0, thread: 'M54x0.75', in: 'female', out: 'male' },
+    { id: 'm42-1.0', model: 'M42 Fine Tuning Ring 1.0 mm', length: 1.0, thread: 'M42x0.75', in: 'female', out: 'male' },
+    { id: 'm42-2.0', model: 'M42 Spacer 2.0 mm', length: 2.0, thread: 'M42x0.75', in: 'female', out: 'male' },
+    { id: 'm42-5.0', model: 'M42 Extension Tube 5.0 mm', length: 5.0, thread: 'M42x0.75', in: 'female', out: 'male' },
+    { id: 'm42-10.0', model: 'M42 Extension Tube 10.0 mm', length: 10.0, thread: 'M42x0.75', in: 'female', out: 'male' },
+    { id: 'm42-16.5', model: 'M42 Extension Tube 16.5 mm', length: 16.5, thread: 'M42x0.75', in: 'female', out: 'male' },
+    { id: 'm42-21.0', model: 'M42 Extension Tube 21.0 mm', length: 21.0, thread: 'M42x0.75', in: 'female', out: 'male' }
   ];
 
-  // Helper parser for physical string values (e.g. "48 mm", "12 V", "3 kg")
+  // Catalog of real physical adapters: each entry has an input side (mates with upstream port)
+  // and an output side (mates with downstream port).
+  const DEFAULT_ADAPTERS = [
+    {
+      id: 'adp-m68f-m54m',
+      model: 'M68x1.0F to M54x0.75M Step-Down Adapter',
+      optical_length: 5.0,
+      in: { size: 68, pitch: 1.0, gender: 'female' },
+      out: { size: 54, pitch: 0.75, gender: 'male' }
+    },
+    {
+      id: 'adp-m54f-m48m',
+      model: 'M54x0.75F to M48x0.75M Step-Down Adapter',
+      optical_length: 2.0,
+      in: { size: 54, pitch: 0.75, gender: 'female' },
+      out: { size: 48, pitch: 0.75, gender: 'male' }
+    },
+    {
+      id: 'adp-m48f-m42m',
+      model: 'M48x0.75F to M42x0.75M Step-Down Ring',
+      optical_length: 0.0,
+      in: { size: 48, pitch: 0.75, gender: 'female' },
+      out: { size: 42, pitch: 0.75, gender: 'male' }
+    },
+    {
+      id: 'adp-m42f-m48m',
+      model: 'M42x0.75F to M48x0.75M Step-Up Ring',
+      optical_length: 2.5,
+      in: { size: 42, pitch: 0.75, gender: 'female' },
+      out: { size: 48, pitch: 0.75, gender: 'male' }
+    },
+    {
+      id: 'adp-m48f-m54m',
+      model: 'M48x0.75F to M54x0.75M Step-Up Ring',
+      optical_length: 3.0,
+      in: { size: 48, pitch: 0.75, gender: 'female' },
+      out: { size: 54, pitch: 0.75, gender: 'male' }
+    },
+    {
+      id: 'adp-m48f-m48f',
+      model: 'M48x0.75 Female-to-Female Coupler',
+      optical_length: 5.0,
+      in: { size: 48, pitch: 0.75, gender: 'female' },
+      out: { size: 48, pitch: 0.75, gender: 'female' }
+    },
+    {
+      id: 'adp-m48m-m48m',
+      model: 'M48x0.75 Male-to-Male Reversing Ring',
+      optical_length: 3.0,
+      in: { size: 48, pitch: 0.75, gender: 'male' },
+      out: { size: 48, pitch: 0.75, gender: 'male' }
+    },
+    {
+      id: 'adp-m42f-m42f',
+      model: 'M42x0.75 Female-to-Female Coupler',
+      optical_length: 5.0,
+      in: { size: 42, pitch: 0.75, gender: 'female' },
+      out: { size: 42, pitch: 0.75, gender: 'female' }
+    },
+    {
+      id: 'adp-m42m-m42m',
+      model: 'M42x0.75 Male-to-Male Reversing Ring',
+      optical_length: 3.0,
+      in: { size: 42, pitch: 0.75, gender: 'male' },
+      out: { size: 42, pitch: 0.75, gender: 'male' }
+    },
+    {
+      id: 'adp-m54f-m54f',
+      model: 'M54x0.75 Female-to-Female Coupler',
+      optical_length: 5.0,
+      in: { size: 54, pitch: 0.75, gender: 'female' },
+      out: { size: 54, pitch: 0.75, gender: 'female' }
+    }
+  ];
+
+  // Parse a value with optional unit. Returns value: null when missing or unparseable.
   function parseUnit(val, defaultUnit = '') {
-    if (val === null || val === undefined) return { value: 0, unit: defaultUnit };
-    if (typeof val === 'number') return { value: val, unit: defaultUnit };
+    if (val === null || val === undefined || val === '') {
+      return { value: null, unit: defaultUnit };
+    }
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      return { value: val, unit: defaultUnit };
+    }
     const str = String(val).trim();
-    const match = str.match(/^([+-]?[\d.]+)\s*([a-zA-Z°/]*)$/);
+    const match = str.match(/^([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-zA-Z°/]*)$/);
     if (match) {
       return { value: parseFloat(match[1]), unit: match[2] || defaultUnit };
     }
-    return { value: 0, unit: defaultUnit };
+    return { value: null, unit: defaultUnit };
+  }
+
+  function mergeState(current, next) {
+    const rank = {
+      'INCOMPATIBLE': 4,
+      'UNKNOWN': 3,
+      'COMPATIBLE WITH CONDITIONS': 2,
+      'COMPATIBLE': 1,
+      'NOT EVALUABLE': 0
+    };
+    return (rank[next] || 0) > (rank[current] || 0) ? next : current;
+  }
+
+  function formatThreadSpec(port) {
+    if (!port) return 'UNKNOWN';
+    if (port.interface_family === 'metric_thread') {
+      const sz = parseUnit(port.nominal_size).value;
+      const pt = parseUnit(port.pitch).value;
+      const szStr = sz !== null ? `M${sz}` : 'M?';
+      const ptStr = pt !== null ? `${pt}` : '?';
+      return `${szStr}x${ptStr}`;
+    }
+    if (port.interface_family === 'dovetail') {
+      return port.nominal_size ? `dovetail (${port.nominal_size})` : 'dovetail (?)';
+    }
+    if (port.interface_family) {
+      return port.nominal_size ? `${port.interface_family} (${port.nominal_size})` : port.interface_family;
+    }
+    return 'UNKNOWN';
+  }
+
+  // Follow mechanical/optical connections from main telescope to main camera
+  function traceOpticalPath(rig) {
+    const comps = rig.components || {};
+    const conns = (rig.connections || []).filter(c => c.connection_type === 'mechanical' || c.connection_type === 'optical');
+    const scopes = Object.values(comps).filter(c => c.type === 'telescope');
+    const cameras = Object.values(comps).filter(c => c.type === 'camera');
+
+    if (scopes.length === 0 || cameras.length === 0) {
+      return { path: [], found: false, reason: 'Rig must include both a telescope and a camera.' };
+    }
+
+    const startId = scopes[0].id;
+    const goalId = cameras[0].id;
+    const adj = {};
+    Object.keys(comps).forEach(id => { adj[id] = []; });
+    conns.forEach(c => {
+      if (adj[c.from_component]) {
+        adj[c.from_component].push({ to: c.to_component, conn: c });
+      }
+    });
+
+    const queue = [[startId]];
+    const visited = new Set([startId]);
+    while (queue.length > 0) {
+      const p = queue.shift();
+      const last = p[p.length - 1];
+      if (last === goalId) {
+        return { path: p, found: true, reason: null };
+      }
+      (adj[last] || []).forEach(edge => {
+        if (!visited.has(edge.to)) {
+          visited.add(edge.to);
+          queue.push([...p, edge.to]);
+        }
+      });
+    }
+    return { path: [], found: false, reason: `No mechanical/optical path found from '${startId}' to '${goalId}'.` };
+  }
+
+  function collectUnknowns(rig) {
+    if (!rig || !rig.components) return [];
+    const list = [];
+    Object.values(rig.components).forEach(comp => {
+      const missing = [];
+      if (comp.type !== 'mount' && comp.type !== 'power_supply' && parseUnit(comp.mass).value === null) {
+        missing.push('mass');
+      }
+      if (
+        ['spacer', 'adapter', 'filter_wheel', 'filter', 'oag', 'rotator', 'tilt_adjuster'].includes(comp.type) &&
+        parseUnit(comp.optical_length).value === null
+      ) {
+        missing.push('optical_length');
+      }
+      if (['reducer', 'flattener', 'corrector'].includes(comp.type)) {
+        if (parseUnit(comp.required_backfocus).value === null) missing.push('required_backfocus');
+        if (comp.tolerance_mm === undefined || comp.tolerance_mm === null) missing.push('tolerance_mm');
+      }
+      if (comp.type === 'camera') {
+        if (parseUnit(comp.flange_focal_distance).value === null) missing.push('flange_focal_distance');
+        if (!comp.sensor || parseUnit(comp.sensor.width).value === null || parseUnit(comp.sensor.height).value === null) {
+          missing.push('sensor dimensions (width/height)');
+        }
+      }
+      if (comp.type === 'mount' && parseUnit(comp.payload_capacity).value === null) {
+        missing.push('payload_capacity');
+      }
+      Object.entries(comp.mechanical_ports || {}).forEach(([pid, port]) => {
+        if (!port.interface_family) {
+          missing.push(`port ${pid}: interface_family`);
+        } else if (port.interface_family === 'metric_thread') {
+          if (parseUnit(port.nominal_size).value === null) missing.push(`port ${pid}: nominal_size`);
+          if (parseUnit(port.pitch).value === null) missing.push(`port ${pid}: thread pitch`);
+          if (!port.gender) missing.push(`port ${pid}: gender`);
+        }
+      });
+      Object.entries(comp.electrical_ports || {}).forEach(([pid, ep]) => {
+        if (ep.port_type === 'power_in' || ep.port_type === 'power_out') {
+          if (parseUnit(ep.voltage).value === null) missing.push(`port ${pid}: voltage`);
+          if (parseUnit(ep.current).value === null) missing.push(`port ${pid}: continuous current`);
+          if (!ep.polarity) missing.push(`port ${pid}: polarity`);
+        }
+      });
+      if (missing.length > 0) {
+        list.push({ componentId: comp.id, model: comp.model || comp.id, type: comp.type, missing });
+      }
+    });
+    return list;
   }
 
   /**
    * Main Rig Compatibility Evaluator
+   * States: COMPATIBLE | COMPATIBLE WITH CONDITIONS | INCOMPATIBLE | UNKNOWN | NOT EVALUABLE
    */
   function evaluateRig(rig) {
-    if (!rig || !rig.components) {
+    if (!rig || !rig.components || Object.keys(rig.components).length === 0) {
       return {
         state: 'NOT EVALUABLE',
-        score: 0,
-        subsystems: { mechanical: 'NOT EVALUABLE', optical: 'NOT EVALUABLE', power: 'NOT EVALUABLE', mounting: 'NOT EVALUABLE' },
-        issues: [{ severity: 'ERROR', message: 'No components defined in rig.' }],
+        subsystems: {
+          mechanical: 'NOT EVALUABLE',
+          optical: 'NOT EVALUABLE',
+          power: 'NOT EVALUABLE',
+          mounting: 'NOT EVALUABLE'
+        },
+        issues: [{ subsystem: 'Rig', severity: 'ERROR', message: 'No components defined in rig.' }],
+        unknowns: [],
+        connections: [],
+        opticalTrain: [],
+        backfocusBreakdown: [],
+        payloadBreakdown: [],
+        powerBreakdown: [],
         summary: {}
       };
     }
 
     const issues = [];
-    let mechState = 'COMPATIBLE';
-    let optState = 'COMPATIBLE';
-    let powState = 'COMPATIBLE';
-    let mntState = 'COMPATIBLE';
-
-    // 1. EVALUATE MECHANICAL CONNECTIONS
+    const connectionResults = [];
     const connections = rig.connections || [];
+
+    // 1. MECHANICAL COUPLINGS
     const mechConns = connections.filter(c => c.connection_type === 'mechanical');
+    let mechState = mechConns.length === 0 ? 'NOT EVALUABLE' : 'COMPATIBLE';
+
+    if (mechConns.length === 0) {
+      issues.push({ subsystem: 'Mechanical', severity: 'INFO', message: 'No mechanical connections defined.' });
+    }
 
     mechConns.forEach((conn, idx) => {
       const src = rig.components[conn.from_component];
       const dst = rig.components[conn.to_component];
+      let cState = 'COMPATIBLE';
+      const reasons = [];
 
-      if (!src) {
-        issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: `Component '${conn.from_component}' not found in rig.` });
-        mechState = 'INCOMPATIBLE';
-        return;
-      }
-      if (!dst) {
-        issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: `Component '${conn.to_component}' not found in rig.` });
-        mechState = 'INCOMPATIBLE';
-        return;
-      }
-
-      const pSrc = (src.mechanical_ports && src.mechanical_ports[conn.from_port]) || {};
-      const pDst = (dst.mechanical_ports && dst.mechanical_ports[conn.to_port]) || {};
-
-      const famSrc = pSrc.interface_family || 'unknown';
-      const famDst = pDst.interface_family || 'unknown';
-
-      if (famSrc !== famDst) {
-        issues.push({
-          subsystem: 'Mechanical',
-          severity: 'ERROR',
-          message: `Interface family mismatch between ${src.id}:${conn.from_port} (${famSrc}) and ${dst.id}:${conn.to_port} (${famDst}).`
+      if (!src || !dst) {
+        const missingId = !src ? conn.from_component : conn.to_component;
+        const msg = `Component '${missingId}' referenced in connection #${idx + 1} does not exist.`;
+        issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: msg });
+        cState = 'INCOMPATIBLE';
+        reasons.push(msg);
+        mechState = mergeState(mechState, 'INCOMPATIBLE');
+        connectionResults.push({
+          index: idx,
+          fromComponent: conn.from_component,
+          fromPort: conn.from_port,
+          toComponent: conn.to_component,
+          toPort: conn.to_port,
+          family: 'unknown',
+          fromSpec: 'MISSING',
+          toSpec: 'MISSING',
+          fromGender: '?',
+          toGender: '?',
+          state: cState,
+          reason: reasons.join(' ')
         });
-        mechState = 'INCOMPATIBLE';
         return;
       }
 
-      if (famSrc === 'metric_thread') {
+      const pSrc = src.mechanical_ports && src.mechanical_ports[conn.from_port];
+      const pDst = dst.mechanical_ports && dst.mechanical_ports[conn.to_port];
+
+      if (!pSrc || !pDst) {
+        const msg = !pSrc
+          ? `Port '${conn.from_port}' not defined on ${src.id}.`
+          : `Port '${conn.to_port}' not defined on ${dst.id}.`;
+        issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: msg });
+        cState = 'INCOMPATIBLE';
+        reasons.push(msg);
+        mechState = mergeState(mechState, 'INCOMPATIBLE');
+        connectionResults.push({
+          index: idx,
+          fromComponent: src.id,
+          fromPort: conn.from_port,
+          toComponent: dst.id,
+          toPort: conn.to_port,
+          family: 'unknown',
+          fromSpec: pSrc ? formatThreadSpec(pSrc) : 'MISSING PORT',
+          toSpec: pDst ? formatThreadSpec(pDst) : 'MISSING PORT',
+          fromGender: pSrc && pSrc.gender ? pSrc.gender : 'UNKNOWN',
+          toGender: pDst && pDst.gender ? pDst.gender : 'UNKNOWN',
+          state: cState,
+          reason: reasons.join(' ')
+        });
+        return;
+      }
+
+      const famSrc = pSrc.interface_family || null;
+      const famDst = pDst.interface_family || null;
+
+      if (!famSrc || !famDst) {
+        const msg = `Missing interface family on ${src.id}:${conn.from_port} -> ${dst.id}:${conn.to_port}; compatibility cannot be confirmed.`;
+        issues.push({ subsystem: 'Mechanical', severity: 'UNKNOWN', message: msg });
+        cState = mergeState(cState, 'UNKNOWN');
+        reasons.push('Missing interface family.');
+      } else if (famSrc !== famDst) {
+        const msg = `Interface family mismatch between ${src.id}:${conn.from_port} (${famSrc}) and ${dst.id}:${conn.to_port} (${famDst}).`;
+        issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: msg });
+        cState = 'INCOMPATIBLE';
+        reasons.push(`Family mismatch (${famSrc} vs ${famDst}).`);
+      } else if (famSrc === 'metric_thread') {
         const sizeSrc = parseUnit(pSrc.nominal_size).value;
         const sizeDst = parseUnit(pDst.nominal_size).value;
         const pitchSrc = parseUnit(pSrc.pitch).value;
         const pitchDst = parseUnit(pDst.pitch).value;
 
-        if (sizeSrc !== sizeDst || pitchSrc !== pitchDst) {
-          issues.push({
-            subsystem: 'Mechanical',
-            severity: 'ERROR',
-            message: `Metric thread mismatch: M${sizeSrc}x${pitchSrc} (${src.id}) cannot couple with M${sizeDst}x${pitchDst} (${dst.id}).`
-          });
-          mechState = 'INCOMPATIBLE';
+        if (sizeSrc === null || sizeDst === null) {
+          const msg = `Missing nominal diameter on ${src.id}:${conn.from_port} -> ${dst.id}:${conn.to_port}; thread match cannot be confirmed.`;
+          issues.push({ subsystem: 'Mechanical', severity: 'UNKNOWN', message: msg });
+          cState = mergeState(cState, 'UNKNOWN');
+          reasons.push('Missing thread nominal diameter.');
+        } else if (sizeSrc !== sizeDst) {
+          const msg = `Metric thread diameter mismatch: M${sizeSrc} (${src.id}) cannot mate directly with M${sizeDst} (${dst.id}).`;
+          issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: msg });
+          cState = 'INCOMPATIBLE';
+          reasons.push(`Diameter mismatch (M${sizeSrc} vs M${sizeDst}).`);
         }
 
-        // Gender mating check
-        const gSrc = (pSrc.gender || '').toLowerCase();
-        const gDst = (pDst.gender || '').toLowerCase();
-        if ((gSrc === 'male' && gDst === 'male') || (gSrc === 'female' && gDst === 'female')) {
-          issues.push({
-            subsystem: 'Mechanical',
-            severity: 'ERROR',
-            message: `Thread gender collision: Both interfaces are ${gSrc} (${src.id} ↔ ${dst.id}). Requires male-to-female mating.`
-          });
-          mechState = 'INCOMPATIBLE';
+        if (pitchSrc === null || pitchDst === null) {
+          const msg = `Missing thread pitch on ${src.id}:${conn.from_port} -> ${dst.id}:${conn.to_port}; pitch compatibility cannot be assumed from diameter alone.`;
+          issues.push({ subsystem: 'Mechanical', severity: 'UNKNOWN', message: msg });
+          cState = mergeState(cState, 'UNKNOWN');
+          reasons.push('Missing thread pitch.');
+        } else if (pitchSrc !== pitchDst) {
+          const msg = `Metric thread pitch mismatch: ${pitchSrc} mm (${src.id}) vs ${pitchDst} mm (${dst.id}).`;
+          issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: msg });
+          cState = 'INCOMPATIBLE';
+          reasons.push(`Pitch mismatch (${pitchSrc} vs ${pitchDst} mm).`);
+        }
+
+        const gSrc = pSrc.gender ? String(pSrc.gender).toLowerCase() : null;
+        const gDst = pDst.gender ? String(pDst.gender).toLowerCase() : null;
+        if (!gSrc || !gDst) {
+          const msg = `Missing thread gender on ${src.id}:${conn.from_port} -> ${dst.id}:${conn.to_port}; mating cannot be confirmed.`;
+          issues.push({ subsystem: 'Mechanical', severity: 'UNKNOWN', message: msg });
+          cState = mergeState(cState, 'UNKNOWN');
+          reasons.push('Missing thread gender.');
+        } else if (gSrc === gDst) {
+          const msg = `Thread gender collision: ${src.id}:${conn.from_port} (${gSrc}) and ${dst.id}:${conn.to_port} (${gDst}) cannot mate directly.`;
+          issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: msg });
+          cState = 'INCOMPATIBLE';
+          reasons.push(`Gender collision (${gSrc} to ${gSrc}).`);
         }
       } else if (famSrc === 'dovetail') {
-        const sSrc = (pSrc.nominal_size || '').toLowerCase();
-        const sDst = (pDst.nominal_size || '').toLowerCase();
-        if (sSrc !== sDst) {
-          issues.push({
-            subsystem: 'Mechanical',
-            severity: 'ERROR',
-            message: `Dovetail standard mismatch: '${sSrc}' vs '${sDst}' saddle.`
-          });
-          mechState = 'INCOMPATIBLE';
+        const sSrc = pSrc.nominal_size ? String(pSrc.nominal_size).toLowerCase() : null;
+        const sDst = pDst.nominal_size ? String(pDst.nominal_size).toLowerCase() : null;
+        if (!sSrc || !sDst) {
+          const msg = `Missing dovetail standard on ${src.id}:${conn.from_port} -> ${dst.id}:${conn.to_port}.`;
+          issues.push({ subsystem: 'Mechanical', severity: 'UNKNOWN', message: msg });
+          cState = mergeState(cState, 'UNKNOWN');
+          reasons.push('Missing dovetail standard.');
+        } else if (sSrc !== sDst) {
+          const msg = `Dovetail standard mismatch: '${sSrc}' bar vs '${sDst}' saddle.`;
+          issues.push({ subsystem: 'Mechanical', severity: 'ERROR', message: msg });
+          cState = 'INCOMPATIBLE';
+          reasons.push(`Standard mismatch (${sSrc} vs ${sDst}).`);
         }
       }
+
+      mechState = mergeState(mechState, cState);
+      connectionResults.push({
+        index: idx,
+        fromComponent: src.id,
+        fromPort: conn.from_port,
+        toComponent: dst.id,
+        toPort: conn.to_port,
+        family: famSrc || 'UNKNOWN',
+        fromSpec: formatThreadSpec(pSrc),
+        toSpec: formatThreadSpec(pDst),
+        fromGender: pSrc.gender || 'UNKNOWN',
+        toGender: pDst.gender || 'UNKNOWN',
+        state: cState,
+        reason: reasons.length > 0 ? reasons.join(' ') : 'Direct mate verified.'
+      });
     });
 
-    // 2. EVALUATE OPTICAL TRAIN & BACKFOCUS
-    const scopes = Object.values(rig.components).filter(c => c.type === 'telescope');
-    const cameras = Object.values(rig.components).filter(c => c.type === 'camera');
-    const correctors = Object.values(rig.components).filter(c => c.type === 'reducer' || c.type === 'flattener' || c.type === 'corrector');
+    // 2. OPTICAL TRAIN, BACKFOCUS & IMAGE CIRCLE
+    const trace = traceOpticalPath(rig);
+    const opticalTrainIds = trace.found ? trace.path : Object.values(rig.components)
+      .filter(c => c.type !== 'mount' && c.type !== 'power_supply')
+      .map(c => c.id);
+    const opticalTrain = opticalTrainIds.map(id => rig.components[id]).filter(Boolean);
 
-    let totalBackfocusTarget = 55.0; // standard default
-    let consumedBackfocus = 0;
+    let optState = 'NOT EVALUABLE';
+    let totalBackfocusTarget = null;
+    let toleranceMm = null;
+    let mechanicalBackfocus = null;
+    let effectiveBackfocus = null;
     let filterShift = 0;
-    let backfocusDelta = 0;
-    let imageCircle = 44.0;
-    let sensorDiagonal = 28.3;
+    let backfocusDelta = null;
+    let imageCircle = null;
+    let sensorWidth = null;
+    let sensorHeight = null;
+    let sensorDiagonal = null;
+    let effectiveFRatio = null;
+    let nativeFRatio = null;
+    let apertureMm = null;
+    let focalLengthMm = null;
+    let correctorId = null;
+    const backfocusBreakdown = [];
 
-    if (scopes.length > 0 && cameras.length > 0) {
-      const camera = cameras[0];
-      const scope = scopes[0];
+    const scope = opticalTrain.find(c => c.type === 'telescope');
+    const camera = opticalTrain.find(c => c.type === 'camera');
 
-      // Sensor geometry
+    if (!scope || !camera) {
+      optState = 'NOT EVALUABLE';
+      issues.push({ subsystem: 'Optical', severity: 'INFO', message: 'Rig requires at least one telescope and one camera for optical evaluation.' });
+    } else if (!trace.found) {
+      optState = 'INCOMPATIBLE';
+      issues.push({ subsystem: 'Optical', severity: 'ERROR', message: trace.reason });
+    } else {
+      optState = 'COMPATIBLE';
+      apertureMm = parseUnit(scope.aperture).value;
+      focalLengthMm = parseUnit(scope.focal_length).value;
+      nativeFRatio = scope.f_ratio !== undefined && scope.f_ratio !== null
+        ? Number(scope.f_ratio)
+        : (apertureMm && focalLengthMm ? Number((focalLengthMm / apertureMm).toFixed(2)) : null);
+      effectiveFRatio = nativeFRatio;
+
+      opticalTrain.forEach(c => {
+        if (c.type === 'reducer' && c.reduction_factor && effectiveFRatio !== null) {
+          effectiveFRatio = Number((effectiveFRatio * Number(c.reduction_factor)).toFixed(2));
+        }
+      });
+
       if (camera.sensor) {
-        const w = parseUnit(camera.sensor.width).value;
-        const h = parseUnit(camera.sensor.height).value;
-        sensorDiagonal = parseUnit(camera.sensor.diagonal).value || Math.sqrt(w * w + h * h);
+        sensorWidth = parseUnit(camera.sensor.width).value;
+        sensorHeight = parseUnit(camera.sensor.height).value;
+        const explicitDiag = parseUnit(camera.sensor.diagonal).value;
+        if (explicitDiag !== null) {
+          sensorDiagonal = explicitDiag;
+        } else if (sensorWidth !== null && sensorHeight !== null) {
+          sensorDiagonal = Number(Math.sqrt(sensorWidth * sensorWidth + sensorHeight * sensorHeight).toFixed(2));
+        }
       }
 
-      // Check if corrector exists
-      if (correctors.length > 0) {
-        const corr = correctors[0];
-        totalBackfocusTarget = parseUnit(corr.required_backfocus).value || 55.0;
-        if (corr.optical_ports && corr.optical_ports.out && corr.optical_ports.out.image_circle) {
-          imageCircle = parseUnit(corr.optical_ports.out.image_circle).value;
-        }
+      if (sensorDiagonal === null) {
+        issues.push({ subsystem: 'Optical', severity: 'UNKNOWN', message: `Camera '${camera.id}' is missing sensor dimensions; image circle coverage cannot be verified.` });
+        optState = mergeState(optState, 'UNKNOWN');
+      }
 
-        // Trace downstream components from corrector to camera
-        // In our standard sequence: spacers, filter wheels, camera
-        const spacers = Object.values(rig.components).filter(c => c.type === 'spacer' || c.type === 'adapter');
-        const filters = Object.values(rig.components).filter(c => c.type === 'filter' || c.type === 'filter_wheel');
-
-        spacers.forEach(sp => {
-          consumedBackfocus += parseUnit(sp.optical_length).value;
-        });
-
-        filters.forEach(fw => {
-          consumedBackfocus += parseUnit(fw.optical_length).value;
-          if (fw.thickness || fw.filter_thickness) {
-            const t = parseUnit(fw.thickness || fw.filter_thickness).value;
-            const n = fw.refractive_index || 1.5;
-            const shift = t * (1 - (1 / n));
-            filterShift += shift;
+      // Minimum declared image circle along the optical train
+      opticalTrain.forEach(comp => {
+        Object.values(comp.optical_ports || {}).forEach(port => {
+          const ic = parseUnit(port.image_circle).value;
+          if (ic !== null && (imageCircle === null || ic < imageCircle)) {
+            imageCircle = ic;
           }
         });
+      });
 
-        // Add camera flange focal distance
-        const flange = parseUnit(camera.flange_focal_distance).value || 17.5;
-        consumedBackfocus += flange;
-
-        // Effective optical distance accounts for filter refraction adding to physical spacing
-        const effectiveBackfocus = consumedBackfocus - filterShift;
-        backfocusDelta = Number((effectiveBackfocus - totalBackfocusTarget).toFixed(2));
-
-        const tolerance = corr.tolerance_mm || 0.5;
-        if (Math.abs(backfocusDelta) > tolerance) {
-          issues.push({
-            subsystem: 'Optical',
-            severity: 'ERROR',
-            message: `Backfocus error: Consumed ${effectiveBackfocus.toFixed(2)} mm vs required ${totalBackfocusTarget.toFixed(2)} mm (Deviation: ${backfocusDelta > 0 ? '+' : ''}${backfocusDelta.toFixed(2)} mm).`
-          });
-          optState = 'INCOMPATIBLE';
-        } else if (Math.abs(backfocusDelta) > 0.15) {
-          issues.push({
-            subsystem: 'Optical',
-            severity: 'WARNING',
-            message: `Backfocus within rough tolerance but sub-optimal: ${effectiveBackfocus.toFixed(2)} mm vs ${totalBackfocusTarget.toFixed(2)} mm.`
-          });
-          if (optState === 'COMPATIBLE') optState = 'COMPATIBLE WITH CONDITIONS';
-        }
-
-        if (filterShift > 0) {
-          issues.push({
-            subsystem: 'Optical',
-            severity: 'INFO',
-            message: `Optical filter introduces +${filterShift.toFixed(2)} mm refractive focus displacement (Physical distance adjusted).`
-          });
-        }
-      }
-
-      // Check Image Circle vs Sensor Diagonal
-      if (sensorDiagonal > imageCircle) {
+      if (imageCircle === null) {
+        issues.push({ subsystem: 'Optical', severity: 'UNKNOWN', message: 'No component declares a corrected image circle diameter; corner illumination cannot be verified.' });
+        optState = mergeState(optState, 'UNKNOWN');
+      } else if (sensorDiagonal !== null && sensorDiagonal > imageCircle) {
         issues.push({
           subsystem: 'Optical',
           severity: 'WARNING',
-          message: `Sensor diagonal (${sensorDiagonal.toFixed(1)} mm) exceeds corrected image circle (${imageCircle.toFixed(1)} mm). Severe corner vignetting and optical aberrations expected.`
+          message: `Sensor diagonal (${sensorDiagonal.toFixed(1)} mm) exceeds corrected image circle (${imageCircle.toFixed(1)} mm). Corner vignetting and off-axis aberrations expected.`
         });
-        if (optState === 'COMPATIBLE') optState = 'COMPATIBLE WITH CONDITIONS';
+        optState = mergeState(optState, 'COMPATIBLE WITH CONDITIONS');
+      }
+
+      // Backfocus check from corrector/reducer/flattener to camera
+      const correctorIdx = opticalTrain.findIndex(c => ['reducer', 'flattener', 'corrector'].includes(c.type));
+      if (correctorIdx !== -1) {
+        const corr = opticalTrain[correctorIdx];
+        correctorId = corr.id;
+        totalBackfocusTarget = parseUnit(corr.required_backfocus).value;
+        toleranceMm = (corr.tolerance_mm !== undefined && corr.tolerance_mm !== null) ? Number(corr.tolerance_mm) : null;
+
+        if (totalBackfocusTarget === null) {
+          issues.push({
+            subsystem: 'Optical',
+            severity: 'UNKNOWN',
+            message: `Corrector '${corr.id}' does not specify required_backfocus; spacing cannot be evaluated.`
+          });
+          optState = mergeState(optState, 'UNKNOWN');
+        } else {
+          let sumMech = 0;
+          let missingLength = false;
+          const downstream = opticalTrain.slice(correctorIdx + 1);
+
+          downstream.forEach(comp => {
+            if (comp.type === 'camera') {
+              const flange = parseUnit(comp.flange_focal_distance).value;
+              if (flange === null) {
+                missingLength = true;
+                backfocusBreakdown.push({
+                  id: comp.id,
+                  model: comp.model || comp.id,
+                  role: 'Camera flange distance',
+                  lengthMm: null,
+                  shiftMm: 0
+                });
+                issues.push({
+                  subsystem: 'Optical',
+                  severity: 'UNKNOWN',
+                  message: `Missing flange_focal_distance on camera '${comp.id}'; backfocus cannot be confirmed.`
+                });
+              } else {
+                sumMech += flange;
+                backfocusBreakdown.push({
+                  id: comp.id,
+                  model: comp.model || comp.id,
+                  role: 'Camera flange distance',
+                  lengthMm: flange,
+                  shiftMm: 0
+                });
+              }
+            } else {
+              const len = parseUnit(comp.optical_length).value;
+              let itemShift = 0;
+              const ft = parseUnit(comp.thickness || comp.filter_thickness).value;
+              if (ft !== null && ft > 0) {
+                const n = comp.refractive_index !== undefined && comp.refractive_index !== null ? Number(comp.refractive_index) : null;
+                if (n === null) {
+                  issues.push({
+                    subsystem: 'Optical',
+                    severity: 'UNKNOWN',
+                    message: `Filter on '${comp.id}' declares thickness (${ft} mm) without refractive_index; focus shift cannot be computed exactly.`
+                  });
+                  optState = mergeState(optState, 'UNKNOWN');
+                } else {
+                  itemShift = ft * (1 - 1 / n);
+                  filterShift += itemShift;
+                  issues.push({
+                    subsystem: 'Optical',
+                    severity: 'INFO',
+                    message: `Filter in '${comp.id}' (t = ${ft.toFixed(2)} mm, n = ${n}) shifts focal plane downstream by +${itemShift.toFixed(2)} mm (effective optical path reduced by ${itemShift.toFixed(2)} mm).`
+                  });
+                }
+              }
+
+              if (len === null) {
+                missingLength = true;
+                backfocusBreakdown.push({
+                  id: comp.id,
+                  model: comp.model || comp.id,
+                  role: comp.type,
+                  lengthMm: null,
+                  shiftMm: Number(itemShift.toFixed(2))
+                });
+                issues.push({
+                  subsystem: 'Optical',
+                  severity: 'UNKNOWN',
+                  message: `Missing optical_length on '${comp.id}'; total backfocus cannot be confirmed.`
+                });
+              } else {
+                sumMech += len;
+                backfocusBreakdown.push({
+                  id: comp.id,
+                  model: comp.model || comp.id,
+                  role: comp.type,
+                  lengthMm: len,
+                  shiftMm: Number(itemShift.toFixed(2))
+                });
+              }
+            }
+          });
+
+          if (missingLength) {
+            optState = mergeState(optState, 'UNKNOWN');
+          } else {
+            mechanicalBackfocus = Number(sumMech.toFixed(2));
+            filterShift = Number(filterShift.toFixed(2));
+            effectiveBackfocus = Number((sumMech - filterShift).toFixed(2));
+            backfocusDelta = Number((effectiveBackfocus - totalBackfocusTarget).toFixed(2));
+
+            if (toleranceMm === null) {
+              issues.push({
+                subsystem: 'Optical',
+                severity: 'INFO',
+                message: `Backfocus tolerance for '${corr.id}' is not specified by manufacturer (UNKNOWN).`
+              });
+              if (Math.abs(backfocusDelta) < 0.01) {
+                issues.push({
+                  subsystem: 'Optical',
+                  severity: 'INFO',
+                  message: `Effective backfocus matches nominal target (${effectiveBackfocus.toFixed(2)} mm vs ${totalBackfocusTarget.toFixed(2)} mm).`
+                });
+              } else if (Math.abs(backfocusDelta) > 2.0) {
+                issues.push({
+                  subsystem: 'Optical',
+                  severity: 'ERROR',
+                  message: `Backfocus error: effective ${effectiveBackfocus.toFixed(2)} mm vs required ${totalBackfocusTarget.toFixed(2)} mm (Δ = ${backfocusDelta > 0 ? '+' : ''}${backfocusDelta.toFixed(2)} mm).`
+                });
+                optState = mergeState(optState, 'INCOMPATIBLE');
+              } else {
+                issues.push({
+                  subsystem: 'Optical',
+                  severity: 'UNKNOWN',
+                  message: `Backfocus deviates by ${backfocusDelta > 0 ? '+' : ''}${backfocusDelta.toFixed(2)} mm from ${totalBackfocusTarget.toFixed(2)} mm, but manufacturer tolerance is UNKNOWN.`
+                });
+                optState = mergeState(optState, 'UNKNOWN');
+              }
+            } else if (Math.abs(backfocusDelta) > toleranceMm) {
+              issues.push({
+                subsystem: 'Optical',
+                severity: 'ERROR',
+                message: `Backfocus out of tolerance: effective ${effectiveBackfocus.toFixed(2)} mm vs required ${totalBackfocusTarget.toFixed(2)} mm ± ${toleranceMm.toFixed(2)} mm (Δ = ${backfocusDelta > 0 ? '+' : ''}${backfocusDelta.toFixed(2)} mm).`
+              });
+              optState = mergeState(optState, 'INCOMPATIBLE');
+            } else if (Math.abs(backfocusDelta) > toleranceMm * 0.5) {
+              issues.push({
+                subsystem: 'Optical',
+                severity: 'WARNING',
+                message: `Backfocus within ±${toleranceMm.toFixed(2)} mm tolerance but near edge: effective ${effectiveBackfocus.toFixed(2)} mm vs ${totalBackfocusTarget.toFixed(2)} mm (Δ = ${backfocusDelta > 0 ? '+' : ''}${backfocusDelta.toFixed(2)} mm).`
+              });
+              optState = mergeState(optState, 'COMPATIBLE WITH CONDITIONS');
+            }
+          }
+        }
       }
     }
 
-    // 3. EVALUATE POWER & ELECTRICAL BUDGET
+    // 3. POWER & 12V DC ELECTRICAL BUDGET
     const psus = Object.values(rig.components).filter(c => c.type === 'power_supply');
-    const consumers = Object.values(rig.components).filter(c => c.electrical_ports && Object.keys(c.electrical_ports).some(k => c.electrical_ports[k].port_type === 'power_in'));
-
+    const powerBreakdown = [];
+    let powState = 'NOT EVALUABLE';
     let totalContAmps = 0;
     let totalPeakAmps = 0;
-    let psuCapacityAmps = 0;
-    let psuVoltage = 12.0;
+    let psuCapacityAmps = null;
+    let psuPeakCapacityAmps = null;
+    let psuVoltage = null;
+    let psuPolarity = null;
+    let missingPowerData = false;
 
-    if (psus.length > 0) {
+    const consumers = Object.values(rig.components).filter(c =>
+      c.electrical_ports && Object.values(c.electrical_ports).some(ep => ep.port_type === 'power_in')
+    );
+
+    if (psus.length === 0) {
+      powState = 'NOT EVALUABLE';
+      issues.push({ subsystem: 'Power', severity: 'INFO', message: 'No power supply defined in rig; electrical budget not evaluated.' });
+    } else {
+      powState = 'COMPATIBLE';
       const psu = psus[0];
       const pPort = Object.values(psu.electrical_ports || {})[0] || {};
-      psuCapacityAmps = parseUnit(pPort.current).value || 10.0;
-      psuVoltage = parseUnit(pPort.voltage).value || 12.0;
+      psuCapacityAmps = parseUnit(pPort.current).value;
+      psuPeakCapacityAmps = parseUnit(pPort.peak_current).value;
+      psuVoltage = parseUnit(pPort.voltage).value;
+      psuPolarity = pPort.polarity || null;
+
+      if (psuCapacityAmps === null || psuVoltage === null) {
+        missingPowerData = true;
+        issues.push({ subsystem: 'Power', severity: 'UNKNOWN', message: `Power supply '${psu.id}' is missing rated voltage or current.` });
+        powState = mergeState(powState, 'UNKNOWN');
+      }
 
       consumers.forEach(comp => {
-        Object.values(comp.electrical_ports || {}).forEach(ep => {
-          if (ep.port_type === 'power_in') {
-            const v = parseUnit(ep.voltage).value;
-            const c = parseUnit(ep.current).value;
-            const pk = parseUnit(ep.peak_current).value || c;
+        Object.entries(comp.electrical_ports || {}).forEach(([pid, ep]) => {
+          if (ep.port_type !== 'power_in') return;
+          const v = parseUnit(ep.voltage).value;
+          const c = parseUnit(ep.current).value;
+          const pk = parseUnit(ep.peak_current).value;
 
-            if (v > 0 && Math.abs(v - psuVoltage) > 0.5) {
-              issues.push({
-                subsystem: 'Power',
-                severity: 'ERROR',
-                message: `Voltage mismatch on ${comp.id}: requires ${v}V but PSU supplies ${psuVoltage}V.`
-              });
-              powState = 'INCOMPATIBLE';
-            }
+          powerBreakdown.push({
+            id: comp.id,
+            model: comp.model || comp.id,
+            port: pid,
+            voltage: v,
+            polarity: ep.polarity || null,
+            contAmps: c,
+            peakAmps: pk !== null ? pk : c,
+            peakInferred: pk === null && c !== null
+          });
 
-            if (ep.polarity && pPort.polarity && ep.polarity !== pPort.polarity) {
-              issues.push({
-                subsystem: 'Power',
-                severity: 'ERROR',
-                message: `Polarity mismatch on ${comp.id}: ${ep.polarity} vs PSU ${pPort.polarity}. Reversed polarity will cause hardware damage.`
-              });
-              powState = 'INCOMPATIBLE';
-            }
-
+          if (v === null || c === null) {
+            missingPowerData = true;
+            issues.push({
+              subsystem: 'Power',
+              severity: 'UNKNOWN',
+              message: `Component '${comp.id}:${pid}' is missing electrical rating (${v === null ? 'voltage' : ''}${v === null && c === null ? ', ' : ''}${c === null ? 'continuous current' : ''}).`
+            });
+            powState = mergeState(powState, 'UNKNOWN');
+          } else {
             totalContAmps += c;
-            totalPeakAmps += pk;
+            totalPeakAmps += (pk !== null ? pk : c);
+            if (psuVoltage !== null && Math.abs(v - psuVoltage) > 0.5) {
+              issues.push({
+                subsystem: 'Power',
+                severity: 'ERROR',
+                message: `Voltage mismatch on '${comp.id}': requires ${v} V but PSU '${psu.id}' supplies ${psuVoltage} V.`
+              });
+              powState = mergeState(powState, 'INCOMPATIBLE');
+            }
+          }
+
+          if (!ep.polarity || !psuPolarity) {
+            issues.push({
+              subsystem: 'Power',
+              severity: 'UNKNOWN',
+              message: `Connector polarity unspecified between '${psu.id}' and '${comp.id}:${pid}'; polarity match cannot be confirmed.`
+            });
+            powState = mergeState(powState, 'UNKNOWN');
+          } else if (ep.polarity !== psuPolarity) {
+            issues.push({
+              subsystem: 'Power',
+              severity: 'ERROR',
+              message: `Polarity mismatch on '${comp.id}': expects ${ep.polarity}, PSU supplies ${psuPolarity}.`
+            });
+            powState = mergeState(powState, 'INCOMPATIBLE');
           }
         });
       });
 
-      if (totalContAmps > psuCapacityAmps) {
-        issues.push({
-          subsystem: 'Power',
-          severity: 'ERROR',
-          message: `Power overload: Total continuous load (${totalContAmps.toFixed(1)} A) exceeds PSU rating (${psuCapacityAmps.toFixed(1)} A). Voltage brownout imminent.`
-        });
-        powState = 'INCOMPATIBLE';
-      } else if (totalPeakAmps > psuCapacityAmps * 1.15) {
-        issues.push({
-          subsystem: 'Power',
-          severity: 'WARNING',
-          message: `Peak current draw (${totalPeakAmps.toFixed(1)} A) exceeds PSU nominal rating (${psuCapacityAmps.toFixed(1)} A). Dew heater spikes may cause resets.`
-        });
-        if (powState === 'COMPATIBLE') powState = 'COMPATIBLE WITH CONDITIONS';
+      if (psuCapacityAmps !== null && !missingPowerData) {
+        if (totalContAmps > psuCapacityAmps) {
+          issues.push({
+            subsystem: 'Power',
+            severity: 'ERROR',
+            message: `Power supply overload: continuous load (${totalContAmps.toFixed(2)} A) exceeds PSU continuous rating (${psuCapacityAmps.toFixed(1)} A).`
+          });
+          powState = mergeState(powState, 'INCOMPATIBLE');
+        } else if (totalPeakAmps > (psuPeakCapacityAmps !== null ? psuPeakCapacityAmps : psuCapacityAmps * 1.15)) {
+          issues.push({
+            subsystem: 'Power',
+            severity: 'WARNING',
+            message: `Peak current draw (${totalPeakAmps.toFixed(2)} A) exceeds PSU safe surge margin (${psuCapacityAmps.toFixed(1)} A continuous).`
+          });
+          powState = mergeState(powState, 'COMPATIBLE WITH CONDITIONS');
+        }
       }
     }
 
-    // 4. EVALUATE MOUNT PAYLOAD CAPACITY
+    // 4. MOUNT PAYLOAD CAPACITY
     const mounts = Object.values(rig.components).filter(c => c.type === 'mount');
+    const payloadBreakdown = [];
+    let mntState = 'NOT EVALUABLE';
     let totalPayloadKg = 0;
-    let mountCapacityKg = 15.0;
-    let payloadRatio = 0;
+    let mountCapacityKg = null;
+    let payloadRatioPct = null;
+    let missingMass = false;
 
-    if (mounts.length > 0) {
+    if (mounts.length === 0) {
+      mntState = 'NOT EVALUABLE';
+      issues.push({ subsystem: 'Mounting', severity: 'INFO', message: 'No mount defined in rig; payload capacity not evaluated.' });
+    } else {
+      mntState = 'COMPATIBLE';
       const mount = mounts[0];
-      mountCapacityKg = parseUnit(mount.payload_capacity).value || 15.0;
+      mountCapacityKg = parseUnit(mount.payload_capacity).value;
 
       Object.values(rig.components).forEach(c => {
-        if (c.type !== 'mount' && c.type !== 'power_supply') {
-          const m = parseUnit(c.mass);
-          let kg = m.value;
-          if (m.unit.toLowerCase() === 'g') kg = m.value / 1000;
+        if (c.type === 'mount' || c.type === 'power_supply') return;
+        const m = parseUnit(c.mass);
+        let kg = null;
+        if (m.value !== null) {
+          kg = m.unit.toLowerCase() === 'g' ? m.value / 1000 : m.value;
           totalPayloadKg += kg;
+        } else {
+          missingMass = true;
+          issues.push({
+            subsystem: 'Mounting',
+            severity: 'UNKNOWN',
+            message: `Missing mass for '${c.id}'; total mount payload cannot be confirmed.`
+          });
+          mntState = mergeState(mntState, 'UNKNOWN');
         }
+        payloadBreakdown.push({
+          id: c.id,
+          model: c.model || c.id,
+          type: c.type,
+          massKg: kg !== null ? Number(kg.toFixed(3)) : null
+        });
       });
 
-      payloadRatio = mountCapacityKg > 0 ? (totalPayloadKg / mountCapacityKg) : 0;
+      if (mountCapacityKg === null) {
+        issues.push({
+          subsystem: 'Mounting',
+          severity: 'UNKNOWN',
+          message: `Mount '${mount.id}' does not specify payload_capacity.`
+        });
+        mntState = mergeState(mntState, 'UNKNOWN');
+      } else if (!missingMass) {
+        const ratio = mountCapacityKg > 0 ? totalPayloadKg / mountCapacityKg : 0;
+        payloadRatioPct = Number((ratio * 100).toFixed(1));
 
-      if (payloadRatio > 1.0) {
-        issues.push({
-          subsystem: 'Mounting',
-          severity: 'ERROR',
-          message: `Mount capacity exceeded: Total payload (${totalPayloadKg.toFixed(2)} kg) is ${(payloadRatio * 100).toFixed(0)}% of mount capacity (${mountCapacityKg.toFixed(1)} kg). Risk of motor stall or gear damage.`
-        });
-        mntState = 'INCOMPATIBLE';
-      } else if (payloadRatio > 0.65) {
-        issues.push({
-          subsystem: 'Mounting',
-          severity: 'WARNING',
-          message: `Payload (${totalPayloadKg.toFixed(2)} kg) is ${(payloadRatio * 100).toFixed(0)}% of rated visual capacity. Recommended astrophotography ceiling is ≤ 60–65% for stable tracking.`
-        });
-        if (mntState === 'COMPATIBLE') mntState = 'COMPATIBLE WITH CONDITIONS';
+        if (ratio > 1.0) {
+          issues.push({
+            subsystem: 'Mounting',
+            severity: 'ERROR',
+            message: `Mount capacity exceeded: total payload (${totalPayloadKg.toFixed(2)} kg) is ${payloadRatioPct.toFixed(0)}% of rated capacity (${mountCapacityKg.toFixed(1)} kg).`
+          });
+          mntState = mergeState(mntState, 'INCOMPATIBLE');
+        } else if (ratio > 0.65) {
+          issues.push({
+            subsystem: 'Mounting',
+            severity: 'WARNING',
+            message: `Payload (${totalPayloadKg.toFixed(2)} kg) is ${payloadRatioPct.toFixed(0)}% of rated visual capacity (${mountCapacityKg.toFixed(1)} kg). Recommended astrophotography guiding limit is <= 65%.`
+          });
+          mntState = mergeState(mntState, 'COMPATIBLE WITH CONDITIONS');
+        }
       }
     }
 
-    // Determine overall state
-    let overallState = 'COMPATIBLE';
-    if (mechState === 'INCOMPATIBLE' || optState === 'INCOMPATIBLE' || powState === 'INCOMPATIBLE' || mntState === 'INCOMPATIBLE') {
-      overallState = 'INCOMPATIBLE';
-    } else if (mechState === 'COMPATIBLE WITH CONDITIONS' || optState === 'COMPATIBLE WITH CONDITIONS' || powState === 'COMPATIBLE WITH CONDITIONS' || mntState === 'COMPATIBLE WITH CONDITIONS') {
-      overallState = 'COMPATIBLE WITH CONDITIONS';
-    }
-
-    // Score calculation (0 - 100)
-    let score = 100;
-    if (mechState === 'INCOMPATIBLE') score -= 35;
-    if (optState === 'INCOMPATIBLE') score -= 35;
-    if (powState === 'INCOMPATIBLE') score -= 25;
-    if (mntState === 'INCOMPATIBLE') score -= 25;
-
-    if (mechState === 'COMPATIBLE WITH CONDITIONS') score -= 10;
-    if (optState === 'COMPATIBLE WITH CONDITIONS') score -= 12;
-    if (powState === 'COMPATIBLE WITH CONDITIONS') score -= 8;
-    if (mntState === 'COMPATIBLE WITH CONDITIONS') score -= 10;
-
-    score = Math.max(0, Math.min(100, score));
+    // Overall verdict from subsystems (no arbitrary percentage score)
+    const subStates = [mechState, optState, powState, mntState];
+    let overallState = 'NOT EVALUABLE';
+    if (subStates.some(s => s === 'INCOMPATIBLE')) overallState = 'INCOMPATIBLE';
+    else if (subStates.some(s => s === 'UNKNOWN')) overallState = 'UNKNOWN';
+    else if (subStates.some(s => s === 'COMPATIBLE WITH CONDITIONS')) overallState = 'COMPATIBLE WITH CONDITIONS';
+    else if (subStates.some(s => s === 'COMPATIBLE')) overallState = 'COMPATIBLE';
 
     return {
       state: overallState,
-      score,
       subsystems: {
         mechanical: mechState,
         optical: optState,
@@ -366,90 +867,203 @@
         mounting: mntState
       },
       issues,
+      unknowns: collectUnknowns(rig),
+      connections: connectionResults,
+      opticalTrain,
+      backfocusBreakdown,
+      payloadBreakdown,
+      powerBreakdown,
       summary: {
+        correctorId,
         totalBackfocusTarget,
-        consumedBackfocus: Number(consumedBackfocus.toFixed(2)),
+        toleranceMm,
+        mechanicalBackfocus,
+        effectiveBackfocus,
         filterShift: Number(filterShift.toFixed(2)),
         backfocusDelta,
         imageCircle,
-        sensorDiagonal: Number(sensorDiagonal.toFixed(1)),
-        totalPayloadKg: Number(totalPayloadKg.toFixed(2)),
+        sensorWidth,
+        sensorHeight,
+        sensorDiagonal,
+        apertureMm,
+        focalLengthMm,
+        nativeFRatio,
+        effectiveFRatio,
+        totalPayloadKg: missingMass ? null : Number(totalPayloadKg.toFixed(2)),
+        partialPayloadKg: Number(totalPayloadKg.toFixed(2)),
         mountCapacityKg,
-        payloadRatio: Number((payloadRatio * 100).toFixed(1)),
-        totalContAmps: Number(totalContAmps.toFixed(2)),
-        totalPeakAmps: Number(totalPeakAmps.toFixed(2)),
-        psuCapacityAmps
+        payloadRatioPct,
+        totalContAmps: missingPowerData ? null : Number(totalContAmps.toFixed(2)),
+        totalPeakAmps: missingPowerData ? null : Number(totalPeakAmps.toFixed(2)),
+        psuCapacityAmps,
+        psuPeakCapacityAmps,
+        psuVoltage,
+        psuPolarity
       }
     };
   }
 
   /**
-   * Backfocus Combinatorial Spacer Solver
+   * Backfocus Combinatorial Spacer Solver (keeps uniform thread series per stack)
    */
-  function solveBackfocus(missingDistance, tolerance = 0.5, maxSpacers = 4, customSpacers = DEFAULT_SPACERS) {
-    const missing = Math.abs(missingDistance);
+  function solveBackfocus(missingDistance, tolerance = 0.5, threadFilter = 'M48x0.75', maxSpacers = 4, customSpacers = DEFAULT_SPACERS) {
+    const missing = Math.abs(Number(missingDistance) || 0);
+    const tol = Math.max(0.05, Number(tolerance) || 0.5);
     if (missing < 0.1) return [];
+
+    const pool = threadFilter && threadFilter !== 'ALL'
+      ? customSpacers.filter(s => s.thread.toLowerCase() === threadFilter.toLowerCase())
+      : customSpacers;
+
+    // Group by thread series so a single solution never mixes incompatible threads
+    const seriesGroups = {};
+    pool.forEach(sp => {
+      const k = sp.thread;
+      if (!seriesGroups[k]) seriesGroups[k] = [];
+      seriesGroups[k].push(sp);
+    });
 
     const solutions = [];
 
-    function search(currentCombo, currentLen, startIdx) {
-      if (currentCombo.length > maxSpacers) return;
+    Object.values(seriesGroups).forEach(group => {
+      const sorted = [...group].sort((a, b) => b.length - a.length);
 
-      const delta = Math.abs(currentLen - missing);
-      if (delta <= tolerance && currentCombo.length > 0) {
-        solutions.push({
-          spacers: [...currentCombo],
-          totalLength: Number(currentLen.toFixed(2)),
-          error: Number((currentLen - missing).toFixed(2))
-        });
+      function search(combo, curLen, startIdx) {
+        if (combo.length > maxSpacers) return;
+        const delta = curLen - missing;
+        if (combo.length > 0 && Math.abs(delta) <= tol) {
+          solutions.push({
+            thread: combo[0].thread,
+            spacers: [...combo],
+            totalLength: Number(curLen.toFixed(2)),
+            error: Number(delta.toFixed(2))
+          });
+        }
+        if (combo.length === maxSpacers) return;
+        for (let i = startIdx; i < sorted.length; i++) {
+          const sp = sorted[i];
+          if (curLen + sp.length <= missing + tol + 0.001) {
+            combo.push(sp);
+            search(combo, curLen + sp.length, i);
+            combo.pop();
+          }
+        }
       }
 
-      if (currentCombo.length === maxSpacers) return;
+      search([], 0, 0);
+    });
 
-      for (let i = startIdx; i < customSpacers.length; i++) {
-        const sp = customSpacers[i];
-        if (currentLen + sp.length <= missing + tolerance * 1.5) {
-          currentCombo.push(sp);
-          search(currentCombo, currentLen + sp.length, i);
-          currentCombo.pop();
+    solutions.sort((a, b) =>
+      a.spacers.length - b.spacers.length ||
+      Math.abs(a.error) - Math.abs(b.error) ||
+      a.thread.localeCompare(b.thread)
+    );
+    return solutions.slice(0, 10);
+  }
+
+  function oppositeGender(g) {
+    return g === 'male' ? 'female' : 'male';
+  }
+
+  function portsMate(a, b) {
+    return a.size === b.size && Math.abs(a.pitch - b.pitch) < 1e-6 && a.gender !== b.gender;
+  }
+
+  /**
+   * Mechanical Thread Adapter Chain Solver (BFS over catalog adapters only; never invents parts)
+   * Finds direct connection or shortest adapter chain (up to 3 adapters) connecting
+   * upstream port `fromPort` ({size, pitch, gender}) to downstream port `toPort` ({size, pitch, gender}).
+   */
+  function solveAdapters(fromPort, toPort, maxDepth = 3, catalog = DEFAULT_ADAPTERS) {
+    if (!fromPort || !toPort) return { status: 'INVALID', chains: [] };
+
+    if (portsMate(fromPort, toPort)) {
+      return { status: 'DIRECT', chains: [[]] };
+    }
+
+    // Build bidirectional orientation views of each catalog adapter
+    const oriented = [];
+    catalog.forEach(adp => {
+      oriented.push({ adapter: adp, entry: adp.in, exit: adp.out, reversed: false });
+      if (
+        adp.in.size !== adp.out.size ||
+        adp.in.pitch !== adp.out.pitch ||
+        adp.in.gender !== adp.out.gender
+      ) {
+        oriented.push({ adapter: adp, entry: adp.out, exit: adp.in, reversed: true });
+      }
+    });
+
+    const portKey = (p) => `${p.size}:${p.pitch}:${p.gender}`;
+    const results = [];
+    const queue = [{ currentOut: fromPort, chain: [], usedIds: new Set(), visitedPorts: new Set([portKey(fromPort)]) }];
+
+    while (queue.length > 0) {
+      const node = queue.shift();
+      if (node.chain.length >= maxDepth) continue;
+
+      for (let i = 0; i < oriented.length; i++) {
+        const step = oriented[i];
+        if (node.usedIds.has(step.adapter.id)) continue;
+        if (!portsMate(node.currentOut, step.entry)) continue;
+
+        const outKey = portKey(step.exit);
+        if (node.visitedPorts.has(outKey)) continue;
+
+        const nextChain = [...node.chain, step];
+        if (portsMate(step.exit, toPort)) {
+          results.push(nextChain);
+        } else if (nextChain.length < maxDepth) {
+          const nextUsed = new Set(node.usedIds);
+          nextUsed.add(step.adapter.id);
+          const nextVisited = new Set(node.visitedPorts);
+          nextVisited.add(outKey);
+          queue.push({ currentOut: step.exit, chain: nextChain, usedIds: nextUsed, visitedPorts: nextVisited });
         }
       }
     }
 
-    search([], 0, 0);
+    results.sort((a, b) => {
+      if (a.length !== b.length) return a.length - b.length;
+      const lenA = a.reduce((acc, s) => acc + s.adapter.optical_length, 0);
+      const lenB = b.reduce((acc, s) => acc + s.adapter.optical_length, 0);
+      return lenA - lenB;
+    });
 
-    // Sort by fewest spacers first, then by smallest absolute error
-    solutions.sort((a, b) => a.spacers.length - b.spacers.length || Math.abs(a.error) - Math.abs(b.error));
-    return solutions.slice(0, 8); // Top 8 best solutions
-  }
+    const unique = [];
+    const seen = new Set();
+    results.forEach(chain => {
+      const key = chain.map(s => s.adapter.id + (s.reversed ? 'R' : '')).join('->');
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push({
+          steps: chain.map(s => ({
+            id: s.adapter.id,
+            model: s.adapter.model,
+            optical_length: s.adapter.optical_length,
+            entry: s.entry,
+            exit: s.exit
+          })),
+          totalLength: Number(chain.reduce((acc, s) => acc + s.adapter.optical_length, 0).toFixed(2))
+        });
+      }
+    });
 
-  /**
-   * Mechanical Thread Adapter Path Finder
-   */
-  function solveAdapters(fromThread, toThread) {
-    // Example: "M48x0.75 male" to "M42x0.75 female"
-    const standardAdapters = [
-      { from: 'M48x0.75 male', to: 'M42x0.75 female', model: 'M48M-M42F Step-Down Adapter (0mm optical length)' },
-      { from: 'M54x0.75 male', to: 'M48x0.75 female', model: 'M54M-M48F Low-Profile Ring (2mm length)' },
-      { from: 'M68x1.0 male', to: 'M54x0.75 female', model: 'M68M-M54F Adapter (5mm length)' },
-      { from: 'M42x0.75 male', to: 'M48x0.75 female', model: 'M42M-M48F Step-Up Ring (2.5mm length)' },
-      { from: 'M48x0.75 female', to: 'M48x0.75 female', model: 'M48 Gender Changer / Coupler (3mm length)' },
-      { from: 'M42x0.75 female', to: 'M42x0.75 female', model: 'M42 Gender Changer / Coupler (3mm length)' }
-    ];
-
-    const match = standardAdapters.find(a => 
-      (a.from.toLowerCase() === fromThread.toLowerCase() && a.to.toLowerCase() === toThread.toLowerCase()) ||
-      (a.to.toLowerCase() === fromThread.toLowerCase() && a.from.toLowerCase() === toThread.toLowerCase())
-    );
-
-    return match ? [match] : [];
+    return {
+      status: unique.length > 0 ? 'SOLVED' : 'NO_CATALOG_PATH',
+      chains: unique.slice(0, 6)
+    };
   }
 
   return {
     DEFAULT_SPACERS,
+    DEFAULT_ADAPTERS,
     parseUnit,
+    formatThreadSpec,
+    collectUnknowns,
     evaluateRig,
     solveBackfocus,
-    solveAdapters
+    solveAdapters,
+    oppositeGender
   };
 });
